@@ -20,6 +20,7 @@ help:
     - "jobs|§e/sign jobs §7- §bProgress and statistics"
     - "jobs.cancel|§e/sign jobs cancel §7- §bCancel the remaining work (updated signs are not reverted)"
     - "force|§e--force §7- §bMay load existing chunks (batched by performance); creates no new chunks and skips no permission"
+    - "p:guide|§e/sign guide §7- §bGuide and feature status window"
     - "p:manage|§e/sign menu §7- §bManagement window: list, search and visit function signs, change codes or redraw"
     - "p:boards|§e/sign boards §7- §bScrolling boards: add, change, remove, display hours"
     - "p:edit|§e/sign edit §7- §bClick a plain sign to change four lines; a function sign to change its code"
@@ -40,7 +41,7 @@ help:
     - "type.32|§6[ §fs | <product code> | blank | blank§6 ] §7- §bSell a product"
     - "type.33|§6[ §fitem | blank | blank | blank§6 ] §7- §bItem management"
     - "type.41|§6[ §fstatus | blank | blank | blank§6 ] §7- §bServer status"
-    - "type.42|§6[ §fscroll | <board name> | blank | blank§6 ] §7- §bScrolling text (boards in config.yml; signs side by side join)"
+    - "type.42|§6[ §fscroll | <board name> | blank | blank§6 ] §7- §bScrolling text (change boards with /sign boards; signs side by side join)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
 msg:
@@ -87,7 +88,7 @@ err:
     jobRunning: "§cA maintenance job is already running (§e/sign jobs§c)"
     signNotFound: "§cSign ID not found"
     badId: "§cThe ID must be a non-negative integer."
-    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, a type ID or all."
+    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, a type ID or all."
   input:
     fourLines: "§7[Sign]§r §cFour lines of text are needed."
     badFormat: "§7[Sign]§r §cThe text is malformed or too long."
@@ -95,6 +96,44 @@ err:
     leaveBlank2: "§7[Sign]§r §cLine 2 must be blank for this function."
     needCode: "§7[Sign]§r §cLine 2 needs the function code."
 ui:
+  guide:
+    title: "Signs"
+    intro: "The state of the sign features and how to use them."
+    status: "Feature status"
+    openManage: "Manage signs"
+    statusBody: "${0} function signs\n\n${1}"
+    ready: "§aReady§r  ${0}"
+    notReady: "§7Off§r  ${0}"
+    use:
+      label: "Using function signs"
+      body: "Tap a function sign to teleport, buy, sell, manage items and so on.\nStatus and scrolling signs only show information.\nIf nothing happens, the feature may be off or you may not use it there."
+    text:
+      label: "Editing and copying"
+      body: "/sign edit: tap a sign to change its four lines, or the code of a function sign.\n/sign copy: tap a plain sign to copy its text.\n/sign paste: tap a plain sign to paste.\n/sign cancel: cancel."
+    create:
+      label: "Creating function signs"
+      body: "Either use /sign set, pick a type, enter the code and tap a sign,\nor write the type on line 1 and the code on line 2, leaving lines 3 and 4 blank."
+      types: "Types you may create: ${0}"
+    marquee:
+      label: "Scrolling signs"
+      body: "Write scroll on line 1 and the board name on line 2.\nSigns at the same height, facing the same way, side by side with the same name join into one board.\nChange boards with /sign boards, with optional daily hours.\n{broadcast} shows the server broadcasts (needs tokaDisplay)."
+    manage:
+      label: "Managing signs"
+      body: "/sign menu: function signs by distance; search by type, world or keyword, visit, change the code or redraw. It removes nothing."
+    maintain:
+      label: "Checking and repairing"
+      body: "/sign check <ID|all>: read only.\n/sign refresh <ID|all>: rewrite the faces.\n/sign repair <category|all>: check and repair.\n/sign jobs: progress.\n--force also loads unloaded chunks."
+    type:
+      tpr: "Region teleport"
+      tpp: "Public warp"
+      tpl: "Claim teleport"
+      tps: "Teleport sign"
+      pay: "Payment sign"
+      buy: "Buy"
+      sell: "Sell"
+      item: "Item management"
+      status: "Server status"
+      scroll: "Scrolling text"
   boards:
     title: "Scrolling boards"
     intro: "Placeholders: {broadcast}, {tps}, {load}, {online}, {uptime} and so on"

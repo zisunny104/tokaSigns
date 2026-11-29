@@ -48,6 +48,7 @@ help:
     - "jobs|§e/sign jobs §7- §b查看進度與統計"
     - "jobs.cancel|§e/sign jobs cancel §7- §b取消後續處理（不回復已更新的牌面）"
     - "force|§e--force §7- §b可載入既有區塊（依效能動態分批）；不產生新區塊，不略過權限"
+    - "p:guide|§e/sign guide §7- §b告示牌教學與功能狀態視窗"
     - "p:manage|§e/sign menu §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
     - "p:boards|§e/sign boards §7- §b跑馬燈看板視窗：新增、修改、刪除、顯示時段"
     - "p:edit|§e/sign edit §7- §b點選一般牌改四行；功能牌改代碼"
@@ -68,7 +69,7 @@ help:
     - "type.32|§6[ §fs | <商品代碼> | 留空 | 留空§6 ] §7- §b回收商品"
     - "type.33|§6[ §fitem | 留空 | 留空 | 留空§6 ] §7- §b物品管理入口"
     - "type.41|§6[ §fstatus | 留空 | 留空 | 留空§6 ] §7- §b伺服器狀態"
-    - "type.42|§6[ §fscroll | <看板名稱> | 留空 | 留空§6 ] §7- §b跑馬燈（看板在 config.yml，左右相鄰會接成一面）"
+    - "type.42|§6[ §fscroll | <看板名稱> | 留空 | 留空§6 ] §7- §b跑馬燈（內容用 /sign boards 維護，左右相鄰會接成一面）"
     - "break|§e破壞功能牌 §7- §b需要 tokaSigns.break 權限"
     - "*|§7顯示指令權限不代表任何位置都可修改；仍檢查保護服務、功能 provider 與接管狀態"
 
@@ -133,7 +134,7 @@ err:
     jobRunning: "§c已有維護工作執行中（§e/sign jobs§c）"
     signNotFound: "§c找不到告示牌 ID"
     badId: "§cID 必須為非負整數。"
-    badType: "§c類別請填 tpr、tpp、tpl、tps、pay、buy、sell、item、status、類型 ID 或 all。"
+    badType: "§c類別請填 tpr、tpp、tpl、tps、pay、buy、sell、item、status、scroll、類型 ID 或 all。"
   # 直接填寫四行時的檢查結果（SignInput 回傳這些 key）
   input:
     fourLines: "§7[告示]§r §c需要四行文字。"
@@ -144,6 +145,44 @@ err:
 
 # ───────────────────────── 表單與告示牌牌面（ui） ─────────────────────────
 ui:
+  guide:
+    title: "告示牌"
+    intro: "查看告示牌功能的狀態與用法。"
+    status: "功能狀態"
+    openManage: "管理告示牌"
+    statusBody: "功能牌共 ${0} 個\n\n${1}"
+    ready: "§a可用§r　${0}"
+    notReady: "§7未啟用§r　${0}"
+    use:
+      label: "使用功能牌"
+      body: "點一下功能牌就會執行：傳送、購買、回收、物品管理等。\n狀態牌和跑馬燈只顯示資訊，不用點。\n點了沒反應時，可能是對應功能尚未啟用，或您在該處沒有權限。"
+    text:
+      label: "編輯與複製文字"
+      body: "/sign edit：點告示牌後修改四行文字；功能牌改代碼。\n/sign copy：點一般告示牌複製文字。\n/sign paste：點一般告示牌貼上。\n/sign cancel：取消操作。"
+    create:
+      label: "建立功能牌"
+      body: "方法一：/sign set，在視窗選類型、填代碼，再點告示牌。\n方法二：直接在告示牌第一行寫類型、第二行寫代碼，第三、四行留空。"
+      types: "您可以建立的類型：${0}"
+    marquee:
+      label: "跑馬燈"
+      body: "牌子第一行寫 scroll，第二行寫看板名稱。\n同一高度、同一朝向、左右相鄰且同名的牌子會接成一面長看板。\n看板內容用 /sign boards 維護，可設定每天的顯示時段。\n{broadcast} 會帶入伺服器廣播（需 tokaDisplay）。"
+    manage:
+      label: "管理告示牌"
+      body: "/sign menu：依距離列出功能牌，可依類型、世界、關鍵字搜尋，傳送過去、改代碼或重繪。管理視窗不會刪除告示牌。"
+    maintain:
+      label: "檢查與修復"
+      body: "/sign check <ID|all>：只檢查不修改。\n/sign refresh <ID|all>：依登記重寫牌面。\n/sign repair <類別|all>：檢查並修復。\n/sign jobs：查看進度。\n加上 --force 會載入未載入的區塊。"
+    type:
+      tpr: "區域傳送"
+      tpp: "公共傳送點"
+      tpl: "領地傳送"
+      tps: "傳送牌"
+      pay: "付費牌"
+      buy: "購買商品"
+      sell: "回收商品"
+      item: "物品管理"
+      status: "伺服器狀態"
+      scroll: "跑馬燈"
   boards:
     title: "跑馬燈看板"
     intro: "代號：{broadcast}、{tps}、{load}、{online}、{uptime} 等"

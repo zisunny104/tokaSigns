@@ -43,10 +43,12 @@ final class ManageWindow implements Listener {
     private final Map<UUID, Open> open = new HashMap<>();
 
     final BoardWindow boardWindow;
+    final GuideWindow guideWindow;
 
     ManageWindow(Main main, SignEvents events) {
         this.main = main;
         this.boardWindow = new BoardWindow(main, this);
+        this.guideWindow = new GuideWindow(main, this);
         this.events = events;
     }
 

@@ -1,32 +1,59 @@
 # tokaSigns
 
-告示牌複製貼上、編輯、功能牌設定、批次檢查與重繪。使用 `/sign` 或 `/signs` 操作。
+告示牌插件：一般告示牌的複製與編輯、點一下就執行的功能牌、狀態牌、跑馬燈，以及檢查與修復。指令是 `/sign`（別名 `/signs`）。
 
-## 主要功能
+遊戲內說明：`/sign guide`（安裝 tokaProfiles 時，也可從城市通的「告示牌」開啟）。視窗依權限顯示可看的教學。
 
-- **複製貼上**：複製一般告示牌的四行文字，貼到其他告示牌上。
-- **編輯牌面**：點選告示牌後編輯文字或功能代碼。
-- **功能牌**：在告示牌上寫入類型與代碼，玩家點一下就能執行，例如傳送到區域、前往公共傳送點、購買或回收商品、開啟物品管理、顯示伺服器狀態。實際動作由對應插件提供。
-- **自動清理**：背景定時檢查已載入區塊，牌子已經不在的登記資料（爆炸、活塞、指令、還原世界等造成）連續幾次檢查都找不到才自動移除；位置上仍是告示牌方塊的絕不移除；一次超過上限就整批不動並在後台提醒；移除的內容寫在 `plugins/tokaSigns/removed-signs.log`（超過 `log-keep-days` 天的行自動刪除），可以照內容補回。牌子還在但壞了不會移除資料：牌子的資料遺失就重建、牌面文字和登記不符就依登記重寫（`repair`）。新放的告示牌若位置上有舊資料，舊資料會一併移除，不會附到新牌上。
-- **維護檢查與修復**：`/sign check`、`/sign refresh`、`/sign repair` 以佇列分批檢查或重繪功能牌，依伺服器負載調整速度；修復可選類別或 `all`，並校正牌面文字與發光狀態。
-  牌面更新會使用 provider 提供的「使用後」內容（最新區域、傳送點或商品資訊）；沒有專用更新格式時沿用新建牌面。
+## 基礎功能（只需 tokaSigns）
 
-### Bedrock 指令候選
+| 功能 | 怎麼用 | 權限 |
+| --- | --- | --- |
+| 教學與功能狀態 | `/sign guide`：各功能是否可用、用法教學 | `tokaSigns.guide`，所有人 |
+| 編輯牌面 | `/sign edit` 後點告示牌：一般牌改四行，功能牌改代碼 | `tokaSigns.edit` |
+| 複製貼上 | `/sign copy`、`/sign paste` 後點告示牌 | `tokaSigns.copy`、`tokaSigns.paste` |
+| 狀態牌 | 第一行寫 `status`；內容由 `status-sign.lines` 決定 | `tokaSigns.type.41` |
+| 跑馬燈 | 第一行 `scroll`、第二行看板名稱；`/sign boards` 維護內容與顯示時段 | `tokaSigns.type.42`、`tokaSigns.boards` |
+| 管理視窗 | `/sign menu`：列表、搜尋、傳送、改代碼、重繪（不刪除） | `tokaSigns.manage` |
+| 檢查與修復 | `/sign check`、`refresh`、`repair` | 見指令表 |
+| 自動清理與修復 | 背景執行 | 設定 `maintenance.auto-clean.*` |
 
-遊戲輸入 `/sign` 後，第一個參數會顯示本插件支援的子指令候選，包含 `repair` 與別名 `fix`。候選只協助輸入；伺服器仍會逐項檢查權限。其他參數依指令用法輸入。
+**跑馬燈組合**：同一高度、同一朝向、左右相鄰且看板名稱相同的牌子會接成一面長看板（最多 16 塊）。每一行放得下就置中不動，放不下才捲動。懸掛式告示牌與斜放的立牌不組合。字寬為估計值，中英混排可能略有偏移。
 
-## 玩家指令
+## 擴充功能（需搭配其他插件）
 
-玩家直接點擊功能牌即可，沒有需要輸入的指令。`/sign help` 可查看說明。
+| 功能 | 需要 | 牌面寫法（第 1 行／第 2 行） | 類型與權限 |
+| --- | --- | --- | --- |
+| 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.10` |
+| 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.11` |
+| 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.12` |
+| 購買商品 | tokaShop | `b`／商品代碼 | `tokaSigns.type.31` |
+| 回收商品 | tokaShop | `s`／商品代碼 | `tokaSigns.type.32` |
+| 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.33` |
+| 跑馬燈顯示廣播 | tokaDisplay | 看板內容寫 `{broadcast}` | 同跑馬燈 |
+| 無法使用時的頂部提示 | tokaDisplay | 未安裝時改用聊天室 | 無 |
+| 城市通入口 | tokaProfiles | 城市通的「告示牌」 | `tokaSigns.guide` |
+| 狀態牌的流量數值 | 支援流量統計的伺服器核心 | `{up}`、`{down}`；其他核心顯示 0 | 同狀態牌 |
 
-## 管理指令
+第 3、4 行一律留空。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign guide` 的「功能狀態」會列出哪些類型可用。
+
+## 告示牌代號
+
+狀態牌與跑馬燈可用：`{tps}`、`{load}`、`{up}`、`{down}`、`{online}`、`{max}`、`{ping}`、`{memory}`、`{memory-max}`、`{uptime}`；`{broadcast}` 僅限跑馬燈。
+
+## 自動清理與修復
+
+背景定時檢查已載入區塊，牌子已經不在的登記資料（爆炸、活塞、指令、還原世界等造成）連續幾次檢查都找不到才自動移除；位置上仍是告示牌方塊的絕不移除；一次超過上限就整批不動並在後台提醒；移除的內容寫在 `plugins/tokaSigns/removed-signs.log`，可以照內容補回。牌子還在但資料遺失或牌面和登記不符時，依登記重寫。
+
+## 指令
 
 | 指令 | 用法 | 說明 | 權限 |
 | --- | --- | --- | --- |
+| `/sign guide` | `/sign guide` | 教學與功能狀態視窗 | `tokaSigns.guide`，所有人 |
 | `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
 | `/sign menu` | `/sign menu` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
 | `/sign boards` | `/sign boards` | 跑馬燈看板視窗：內容、顯示時段；`{broadcast}` 帶入 tokaDisplay 廣播 | `tokaSigns.boards` |
 | `/sign cancel` | `/sign cancel` | 取消操作，保留剪貼簿 | `tokaSigns.cancel`，所有人 |
+| `/sign reload` | `/sign reload` | 重讀設定、語言與看板 | `tokaSigns.reload` |
 | `/sign status` | `/sign status` | 登記數、事件接管與保護服務狀態 | `tokaSigns.status` |
 | `/sign edit` | `/sign edit` | 點選告示牌後編輯 | `tokaSigns.edit` |
 | `/sign copy` | `/sign copy` | 點選一般告示牌複製文字 | `tokaSigns.copy` |
@@ -38,27 +65,15 @@
 | `/sign repair`、`/sign fix` | `/sign repair <類別｜all> [--force]` | 排隊檢查並修復指定類別或全部功能牌 | `tokaSigns.repair`，預設 OP |
 | `/sign jobs` | `/sign jobs [cancel]` | 查看維護進度／取消後續處理 | `tokaSigns.jobs`、`tokaSigns.jobs.cancel` |
 
-修復類別可填 `tpr`、`tpp`、`tpl`、`tps`、`pay`、`buy`、`sell`、`item`、`status` 或類型 ID；`all` 會檢查所有已登記功能牌。
+修復類別可填 `tpr`、`tpp`、`tpl`、`tps`、`pay`、`buy`、`sell`、`item`、`status`、`scroll` 或類型 ID；`all` 會檢查所有已登記功能牌。
 
 `fix`／`repair`／`refresh` 每次都會重新套用發光狀態並重送牌面，即使伺服器記錄已相符，也不會因此略過客戶端更新。結果中的 `UPDATED` 是資料有修正，`RESENT` 是狀態已相符但再次送出；這表示伺服器已發送，不代表客戶端已確認收到。一般工作略過未載入區塊，完成時會列出 `CHUNK_UNLOADED` 等原因；需要處理所有已掛載世界內的既有區塊時使用 `/sign fix all --force`，仍依效能分批執行。
 
 除標示「所有人」者，權限預設皆為 OP；`tokaSigns.admin` 視為擁有全部權限。`--force` 會載入既有區塊，另需 `tokaSigns.force`；破壞功能牌需 `tokaSigns.break`。
 
-也可以依下表填寫告示牌建立功能牌，「留空」欄位不需填字：
-
-| 第 1 行 | 第 2 行 | 類型 | 權限 |
-| --- | --- | --- | --- |
-| `tpr` | 區域代碼 | 區域傳送 | `tokaSigns.type.10` |
-| `tpp` | 傳送點名稱 | 公共傳送點 | `tokaSigns.type.11` |
-| `tpl` | tokaLand 領地 UUID | 領地傳送（顯示名稱由 tokaLand 即時提供；動作經 tokaPortal） | `tokaSigns.type.12` |
-| `b` | 商品代碼 | 購買商品 | `tokaSigns.type.31` |
-| `s` | 商品代碼 | 回收商品 | `tokaSigns.type.32` |
-| `item` | 留空 | 物品管理入口 | `tokaSigns.type.33` |
-| `status` | 留空 | 伺服器狀態 | `tokaSigns.type.41` |
-
 ## 設定 config.yml
 
-變更後需重新啟動。
+`/sign reload` 可重讀設定；`storage.backend` 需重新啟動。看板內容在 `boards.yml`。
 
 | key | 預設 | 說明 |
 | --- | --- | --- |

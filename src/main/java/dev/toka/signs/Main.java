@@ -57,7 +57,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map made its enum references dangle.
         var next=new java.util.HashMap<String,CommandParameter[]>();
         next.put("default",new CommandParameter[]{
-            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
+            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
         next.put("jobs-cancel",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsJobs",new String[]{"jobs"})),CommandParameter.newEnum("operation",new cn.nukkit.command.data.CommandEnum("TokaSignsJobsAction",new String[]{"cancel"}))});
@@ -161,12 +161,13 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     public static boolean cancelMaintenance(CommandSender actor){if(!permits(actor,"jobs.cancel"))throw new IllegalArgumentException(tr("err.ex.noCancelPermission"));return service().maintenance.cancel();}
     static String tr(String key,Object... args){return instance==null||instance.messages==null?key:instance.messages.text(key,args);}
     private String yesNo(boolean value){return messages.text(value?"status.yes":"status.no");}
+    String statusReport(){return messages.text("msg.status",registry.records().size(),yesNo(ownsEvents()),policyOwner==null?messages.text("status.notReady"):policyOwner);}
     private void reply(CommandSender sender,String text){sender.sendMessage(messages.text("msg.reply",text));}
     static boolean permits(CommandSender sender,String operation){return sender.hasPermission("tokaSigns.admin")||sender.hasPermission("tokaSigns."+operation);}
     boolean canDefine(Player p,int type){return permits(p,"type."+type)&&hasDefinition(type);}
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
         String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";
-        if(!Set.of("help","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
+        if(!Set.of("help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
         if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
         if(Set.of("inspect","check","refresh","repair","jobs").contains(op)){
             try{
@@ -187,8 +188,9 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         if(!op.equals("set")&&args.length>1){sender.sendMessage(messages.text("err.noExtraArgs"));return true;}
         if(op.equals("help")){sendHelp(sender);return true;}
         if(op.equals("reload")){reloadSettings();sender.sendMessage(messages.text("msg.reloaded"));return true;}
-        if(op.equals("status")){sender.sendMessage(messages.text("msg.status",registry.records().size(),yesNo(ownsEvents()),policyOwner==null?messages.text("status.notReady"):policyOwner));return true;}
+        if(op.equals("status")){sender.sendMessage(statusReport());return true;}
         if(!(sender instanceof Player p)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
+        if(op.equals("guide")){manager.guideWindow.open(p);return true;}
         if(op.equals("menu")){manager.list(p,ManageWindow.Filter.ALL,0);return true;}
         if(op.equals("boards")){manager.boardWindow.list(p);return true;}
         if(op.equals("cancel")){SignEvents.cancel(p);sender.sendMessage(messages.text("msg.cancelled"));return true;}

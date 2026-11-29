@@ -41,6 +41,8 @@ final class GuideWindow {
         add(window, actions, t("ui.guide.status"), () -> status(player));
         for (String section : sections(operation -> Main.permits(player, operation), !definable(player).isEmpty()))
             add(window, actions, t("ui.guide." + section + ".label"), () -> page(player, section));
+        // Anyone may ride, so the page shows to everyone while tokaTrain provides the sign.
+        if (main.hasDefinition(51)) add(window, actions, t("ui.guide.train.label"), () -> page(player, "train"));
         if (Main.permits(player, "manage")) add(window, actions, t("ui.guide.openManage"), () -> windows.list(player, ManageWindow.Filter.ALL, 0));
         if (Main.permits(player, "boards")) add(window, actions, t("ui.boards.title"), () -> windows.boardWindow.list(player));
         add(window, actions, t("ui.manage.close"), () -> {});

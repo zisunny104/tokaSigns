@@ -26,6 +26,7 @@
 | 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.10` |
 | 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.11` |
 | 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.12` |
+| 呼叫礦車 | tokaTrain | `train`／節數；第 3 行來向、第 4 行路線，都可留空 | `tokaSigns.type.51` |
 | 購買商品 | tokaShop | `b`／商品代碼 | `tokaSigns.type.31` |
 | 回收商品 | tokaShop | `s`／商品代碼 | `tokaSigns.type.32` |
 | 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.33` |
@@ -34,7 +35,7 @@
 | 城市通入口 | tokaProfiles | 城市通的「告示牌」 | `tokaSigns.guide` |
 | 狀態牌的流量數值 | 支援流量統計的伺服器核心 | `{up}`、`{down}`；其他核心顯示 0 | 同狀態牌 |
 
-第 3、4 行一律留空。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign guide` 的「功能狀態」會列出哪些類型可用。
+第 3、4 行除了類型自己註冊使用的以外要留空；目前只有 `train` 使用。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign guide` 的「功能狀態」會列出哪些類型可用。
 
 ## 告示牌代號
 
@@ -65,7 +66,7 @@
 | `/sign repair`、`/sign fix` | `/sign repair <類別｜all> [--force]` | 排隊檢查並修復指定類別或全部功能牌 | `tokaSigns.repair`，預設 OP |
 | `/sign jobs` | `/sign jobs [cancel]` | 查看維護進度／取消後續處理 | `tokaSigns.jobs`、`tokaSigns.jobs.cancel` |
 
-修復類別可填 `tpr`、`tpp`、`tpl`、`tps`、`pay`、`buy`、`sell`、`item`、`status`、`scroll` 或類型 ID；`all` 會檢查所有已登記功能牌。
+修復類別可填 `tpr`、`tpp`、`tpl`、`tps`、`pay`、`buy`、`sell`、`item`、`status`、`scroll`、`train` 或類型 ID；`all` 會檢查所有已登記功能牌。
 
 `fix`／`repair`／`refresh` 每次都會重新套用發光狀態並重送牌面，即使伺服器記錄已相符，也不會因此略過客戶端更新。結果中的 `UPDATED` 是資料有修正，`RESENT` 是狀態已相符但再次送出；這表示伺服器已發送，不代表客戶端已確認收到。一般工作略過未載入區塊，完成時會列出 `CHUNK_UNLOADED` 等原因；需要處理所有已掛載世界內的既有區塊時使用 `/sign fix all --force`，仍依效能分批執行。
 
@@ -104,6 +105,7 @@
 | `registerPolicy` / `unregisterPolicy` | 擁有者名稱、`Policy` | 提供保護判斷（允許、拒絕、尚未就緒），沒有 Policy 時功能牌動作會被拒絕 |
 | `registerAction` / `unregisterAction` | 類型 ID、`Action` | 提供該類型功能牌被點擊時的動作 |
 | `registerDisplayDataProvider` / `unregisterDisplayDataProvider` | 類型 ID、`DisplayDataProvider` | 提供 JSON 業務資料；牌面文字與色碼由 tokaSigns 按舊版格式產生 |
+| `registerCodeLines` / `unregisterCodeLines` | 類型 ID、行數 1–3 | 代碼使用第 2 行起的幾行，以逗號合成代碼 |
 | `registerDefinition` / `unregisterDefinition` | 類型 ID、`Definition` | 相容舊版或自訂功能牌格式；內建類型 10、11、12、31、32、33 由 tokaSigns 格式器優先處理 |
 
 `DisplayDataProvider.resolve` 回傳 JSON 字串。傳送類型 10、11 使用 `info`，類型 12 使用 `name`；購買／回收類型 31、32 使用 `itemName`、`quantity`、`amount`。provider 只負責提供仍由其他插件管理的資料，不應回傳已排版的告示牌文字。tokaSigns 產生與舊版成功使用後相同的動態版型，修復時也會重新讀取 provider 資料。類型 12 以 claim UUID 作為代碼、由 tokaLand 供應名稱、由 tokaPortal 執行傳送；任一 API 不可用時該類型不會出現在設定候選中。傳送類型 10、11、12 直接呼叫 tokaPortal；沒有註冊政策時以權限為準。

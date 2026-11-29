@@ -27,6 +27,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private String policyOwner;
     private final Map<Integer,Action> actions=new HashMap<>();
     private final Map<Integer,Definition> definitions=new HashMap<>();
+    private final Map<Integer,Integer> codeLines=new HashMap<>();
     private final Map<Integer,DisplayDataProvider> displayDataProviders=new HashMap<>();
     public void onEnable(){
         saveDefaultConfig();
@@ -116,6 +117,10 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     public static void registerAction(int type,Action action){if(service().actions.putIfAbsent(type,Objects.requireNonNull(action))!=null)throw new IllegalStateException("Handler already registered");service().queueCommandRefresh();}
     public static void unregisterAction(int type){service().actions.remove(type);service().queueCommandRefresh();}
     // API: other plugins, see README
+    /** For a type whose code takes more than line 2: how many lines after the first it reads, 1 to 3. They are joined with commas into the code. */
+    public static void registerCodeLines(int type,int lines){if(lines<1||lines>3)throw new IllegalArgumentException("lines");service().codeLines.put(type,lines);}
+    public static void unregisterCodeLines(int type){service().codeLines.remove(type);}
+    int codeLines(int type){return codeLines.getOrDefault(type,1);}
     public static void registerDefinition(int type,Definition definition){if(service().definitions.putIfAbsent(type,Objects.requireNonNull(definition))!=null)throw new IllegalStateException("Definition already registered");service().queueCommandRefresh();}
     public static void unregisterDefinition(int type){service().definitions.remove(type);service().queueCommandRefresh();}
     public static void registerDisplayDataProvider(int type,DisplayDataProvider provider){

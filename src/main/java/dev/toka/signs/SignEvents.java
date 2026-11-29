@@ -20,7 +20,7 @@ public final class SignEvents implements Listener {
     private static final Map<UUID,String[]> clips=new HashMap<>();
     private record SetWindow(cn.nukkit.form.window.FormWindowCustom form,List<Integer> types){}
     private static final Map<UUID,SetWindow> setWindows=new HashMap<>();
-    private static final Map<String,Integer> TYPES=Map.of("tpr",10,"tpp",11,"tpl",12,"tps",13,"pay",21,"b",31,"s",32,"item",33,"status",41,"scroll",42);
+    private static final Map<String,Integer> TYPES=Map.ofEntries(Map.entry("tpr",10),Map.entry("tpp",11),Map.entry("tpl",12),Map.entry("tps",13),Map.entry("pay",21),Map.entry("b",31),Map.entry("s",32),Map.entry("item",33),Map.entry("status",41),Map.entry("scroll",42),Map.entry("train",51));
     private static final UseNotice notice=new UseNotice(2000);
     private void notifyFailed(Player p){
         int seconds=Math.max(1,Math.min(60,main.getConfig().getInt("messages.use-failed-seconds",5)));
@@ -126,8 +126,8 @@ public final class SignEvents implements Listener {
         if(prepared.contains(event)||!main.ownsEvents())return;
         var old=record(event.getBlock());Integer type=TYPES.get(event.getLine(0).toLowerCase(Locale.ROOT));
         if(old==null&&type==null)return;
-        if(old==null){String issue=SignInput.validate(type,event.getLines());if(issue!=null){event.setCancelled();event.getPlayer().sendMessage(Main.tr(issue));return;}}
-        var b=event.getBlock();var r=old==null?new SignRegistry.SignRecord(main.getRegistry().nextId(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,event.getLine(1),null,-1):old;
+        if(old==null){String issue=SignInput.validate(type,event.getLines(),main.codeLines(type));if(issue!=null){event.setCancelled();event.getPlayer().sendMessage(Main.tr(issue));return;}}
+        var b=event.getBlock();var r=old==null?new SignRegistry.SignRecord(main.getRegistry().nextId(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,SignInput.code(event.getLines(),main.codeLines(type)),null,-1):old;
         if(!main.canDefine(event.getPlayer(),r.type())||!main.allowed(event.getPlayer(),r,old==null?"create":"edit")){event.setCancelled();return;}
         // Managed edits go through providers; never silently convert a business sign to plain text.
         try{String[] lines=main.prepare(event.getPlayer(),r,event.getLines().clone());if(lines==null||lines.length!=4){event.setCancelled();return;}main.getRegistry().upsert(r);for(int i=0;i<4;i++)event.setLine(i,lines[i]);scheduleGlow(b);}

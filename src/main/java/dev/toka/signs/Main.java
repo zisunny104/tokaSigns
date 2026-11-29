@@ -215,7 +215,15 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     boolean glowEnabled(){return getConfig().getBoolean("signs.glow",true);}
     void applyGlow(cn.nukkit.blockentity.BlockEntitySign sign){sign.setGlowing(glowEnabled());sign.spawnToAll();}
     void applySignText(cn.nukkit.blockentity.BlockEntitySign sign,String[] lines){sign.setGlowing(glowEnabled());sign.setText(lines);sign.spawnToAll();}
-    private String[] statusLines(){return new String[]{messages.text("ui.statusSign.title"),messages.text("ui.statusSign.tps",String.format(Locale.ROOT,"%.1f",getServer().getTicksPerSecondAverage())),messages.text("ui.statusSign.load",String.format(Locale.ROOT,"%.1f",getServer().getTickUsageAverage()*100)),messages.text("ui.statusSign.net",String.format(Locale.ROOT,"%.1f",getServer().getNetwork().getUpload()/1024),String.format(Locale.ROOT,"%.1f",getServer().getNetwork().getDownload()/1024))};}
+    private String[] statusLines(){
+        var configured=getConfig().getStringList("status-sign.lines");
+        if(configured.isEmpty())configured=java.util.List.of(messages.text("ui.statusSign.title"),messages.text("ui.statusSign.tps","{tps}"),messages.text("ui.statusSign.load","{load}"),messages.text("ui.statusSign.net","{up}","{down}"));
+        var server=getServer();var runtime=Runtime.getRuntime();
+        return StatusText.render(configured,new StatusText.Values(server.getTicksPerSecondAverage(),server.getTickUsageAverage()*100,
+                server.getNetwork().getUpload()/1024,server.getNetwork().getDownload()/1024,server.getOnlinePlayers().size(),server.getMaxPlayers(),
+                server.getOnlinePlayers().values().stream().mapToLong(cn.nukkit.Player::getPing).average().orElse(0),
+                runtime.totalMemory()-runtime.freeMemory(),runtime.maxMemory(),java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime()));
+    }
     private void updateStatusSigns(){
         if(!ownsEvents())return;
         for(var it=registry.maintenanceIterator();it.hasNext();){

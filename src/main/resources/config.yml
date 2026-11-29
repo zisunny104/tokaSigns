@@ -20,6 +20,16 @@ messages:
   # 告示牌無法使用時，頂部訊息區（tokaDisplay）提示的停留秒數，可填 1 到 60 的整數。未安裝 tokaDisplay 時改用聊天室提示。
   use-failed-seconds: 5
 
+# 狀態牌（type 41）的四行內容，/sign reload 後套用。清空（[]）則使用語系檔的預設。
+# 可用代號：{tps}、{load}（tick 使用率 %）、{up}、{down}（每秒 KB，需支援流量統計的核心）、
+# {online}、{max}（在線人數與上限）、{ping}（平均延遲 ms）、{memory}、{memory-max}（MB）、{uptime}（時:分）
+status-sign:
+  lines:
+    - "§r§a⦋狀態⦌§r"
+    - "TPS {tps}"
+    - "載入 {load}%"
+    - "↑{up}K ↓{down}K"
+
 # 功能牌外觀。
 signs:
   # 是否讓牌面文字在暗處保持清晰，預設開啟。

@@ -18,6 +18,8 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private static Main instance;
     private SignRegistry registry;
     private ManageWindow manager;
+    private Boards boards;
+    Boards boards(){return boards;}
     private SignMaintenance maintenance;
     private OrphanCleaner cleaner;
     private Messages messages;
@@ -28,6 +30,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private final Map<Integer,DisplayDataProvider> displayDataProviders=new HashMap<>();
     public void onEnable(){
         saveDefaultConfig();
+        boards=new Boards(new java.io.File(getDataFolder(),"boards.yml"));
         messages=new Messages(getClass().getClassLoader(),getDataFolder().toPath(),getConfig().getString("language","zh-TW"),line->getLogger().warning(line));
         try{
             var backend=Backend.valueOf(getConfig().getString("storage.backend","sqlite").toUpperCase(Locale.ROOT));
@@ -54,7 +57,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map made its enum references dangle.
         var next=new java.util.HashMap<String,CommandParameter[]>();
         next.put("default",new CommandParameter[]{
-            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","menu","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
+            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
         next.put("jobs-cancel",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsJobs",new String[]{"jobs"})),CommandParameter.newEnum("operation",new cn.nukkit.command.data.CommandEnum("TokaSignsJobsAction",new String[]{"cancel"}))});
@@ -92,7 +95,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     }
     private final WarnOnce warned=new WarnOnce();
     private void reloadSettings(){
-        reloadConfig();warned.clear();if(cleaner!=null)cleaner.reset();
+        reloadConfig();boards.load();warned.clear();if(cleaner!=null)cleaner.reset();
         messages.language(getConfig().getString("language","zh-TW"));
         LandPortalIntegration.close(this);LandPortalIntegration.connect(this);
         configureCommandSuggestions();
@@ -163,7 +166,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     boolean canDefine(Player p,int type){return permits(p,"type."+type)&&hasDefinition(type);}
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
         String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";
-        if(!Set.of("help","menu","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
+        if(!Set.of("help","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
         if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
         if(Set.of("inspect","check","refresh","repair","jobs").contains(op)){
             try{
@@ -187,6 +190,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         if(op.equals("status")){sender.sendMessage(messages.text("msg.status",registry.records().size(),yesNo(ownsEvents()),policyOwner==null?messages.text("status.notReady"):policyOwner));return true;}
         if(!(sender instanceof Player p)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
         if(op.equals("menu")){manager.list(p,ManageWindow.Filter.ALL,0);return true;}
+        if(op.equals("boards")){manager.boardWindow.list(p);return true;}
         if(op.equals("cancel")){SignEvents.cancel(p);sender.sendMessage(messages.text("msg.cancelled"));return true;}
         if(!ownsEvents()){sender.sendMessage(messages.text("err.eventsNotOwned"));return true;}
         if(op.equals("set")){
@@ -219,11 +223,14 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private String[] statusLines(){
         var configured=getConfig().getStringList("status-sign.lines");
         if(configured.isEmpty())configured=java.util.List.of(messages.text("ui.statusSign.title"),messages.text("ui.statusSign.tps","{tps}"),messages.text("ui.statusSign.load","{load}"),messages.text("ui.statusSign.net","{up}","{down}"));
+        return StatusText.render(configured,statusValues());
+    }
+    private StatusText.Values statusValues(){
         var server=getServer();var runtime=Runtime.getRuntime();
-        return StatusText.render(configured,new StatusText.Values(server.getTicksPerSecondAverage(),server.getTickUsageAverage()*100,
+        return new StatusText.Values(server.getTicksPerSecondAverage(),server.getTickUsageAverage()*100,
                 server.getNetwork().getUpload()/1024,server.getNetwork().getDownload()/1024,server.getOnlinePlayers().size(),server.getMaxPlayers(),
                 server.getOnlinePlayers().values().stream().mapToLong(cn.nukkit.Player::getPing).average().orElse(0),
-                runtime.totalMemory()-runtime.freeMemory(),runtime.maxMemory(),java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime()));
+                runtime.totalMemory()-runtime.freeMemory(),runtime.maxMemory(),java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime());
     }
     private long marqueeStep;
     private void updateMarquees(int tick){
@@ -243,8 +250,9 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private String[] marqueeLines(SignRegistry.SignRecord r){
         var world=getServer().getLevelByName(r.world());
         if(r.code()==null||r.code().isBlank()||world==null)return null;
-        var board=getConfig().getStringList("marquee.boards."+r.code()+".lines");
-        if(board.isEmpty())return null;
+        var saved=boards.get(r.code());
+        if(saved==null)return null;
+        var board=saved.shownAt(java.time.LocalTime.now())?boardLines(saved):java.util.List.<String>of();
         var here=new Marquee.Pos(r.x(),r.y(),r.z());
         int facing=facing(world,here);
         var members=new java.util.HashSet<Marquee.Pos>();
@@ -255,6 +263,28 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         String[] out=new String[4];
         for(int i=0;i<4;i++)out[i]=Marquee.line(i<board.size()?board.get(i):"",row.size(),marqueeStep)[row.indexOf(here)];
         return out;
+    }
+    /** The board's four lines with the placeholders filled in. */
+    private java.util.List<String> boardLines(Boards.Board board){
+        var lines=java.util.Arrays.asList(StatusText.render(board.lines(),statusValues()));
+        if(board.lines().stream().anyMatch(line->line.contains("{broadcast}"))){
+            String all=String.join("§r　　★　　",broadcasts());
+            lines.replaceAll(line->line.replace("{broadcast}",all));
+        }
+        return lines;
+    }
+    /** The broadcasts of tokaDisplay, looked up when needed so the two plugins stay independent; empty without it. */
+    private java.util.List<String> broadcasts(){
+        var display=getServer().getPluginManager().getPlugin("tokaDisplay");
+        if(display==null||!display.isEnabled())return java.util.List.of();
+        try{
+            var texts=new java.util.ArrayList<String>();
+            for(Object text:(java.util.List<?>)display.getClass().getMethod("broadcasts").invoke(null))texts.add(String.valueOf(text));
+            return texts;
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError error){
+            if(warned.first("broadcasts"))getLogger().warning(messages.text("log.broadcastUnavailable",error.getClass().getSimpleName()));
+            return java.util.List.of();
+        }
     }
     /** The side a sign's text faces (2 to 5), or 0 for a sign that does not line up with its neighbours. */
     private static int facing(cn.nukkit.level.Level world,Marquee.Pos pos){

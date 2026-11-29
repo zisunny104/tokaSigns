@@ -32,17 +32,12 @@ status-sign:
 
 # 跑馬燈（type 42）。牌子寫法：第一行 scroll、第二行看板名稱。
 # 同一高度、同一朝向、左右相鄰且看板名稱相同的牌子會接成一面長看板（最多 16 塊）。
-# 每一行放得下就置中不動，放不下才捲動。/sign reload 後套用。
+# 每一行放得下就置中不動，放不下才捲動。
+# 看板內容用 /sign boards 在遊戲內維護，存在 boards.yml（手改後用 /sign reload 套用）。
+# 內容可用狀態牌的代號，以及 {broadcast}（tokaDisplay 的所有廣播）；可另設每天的顯示時段。
 marquee:
   # 每隔幾個 tick 移動一個字（20 tick 等於 1 秒），可填 4 到 100 的整數
   interval-ticks: 10
-  boards:
-    welcome:
-      lines:
-        - "§6⦋公告⦌"
-        - "§f歡迎來到伺服器，請愛護環境並遵守伺服器規則"
-        - ""
-        - ""
 
 # 功能牌外觀。
 signs:

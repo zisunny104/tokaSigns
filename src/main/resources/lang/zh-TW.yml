@@ -49,6 +49,7 @@ help:
     - "jobs.cancel|§e/sign jobs cancel §7- §b取消後續處理（不回復已更新的牌面）"
     - "force|§e--force §7- §b可載入既有區塊（依效能動態分批）；不產生新區塊，不略過權限"
     - "p:manage|§e/sign menu §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
+    - "p:boards|§e/sign boards §7- §b跑馬燈看板視窗：新增、修改、刪除、顯示時段"
     - "p:edit|§e/sign edit §7- §b點選一般牌改四行；功能牌改代碼"
     - "p:copy|§e/sign copy §7- §b點選一般牌複製文字"
     - "p:paste|§e/sign paste §7- §b點選一般牌貼上文字"
@@ -102,6 +103,9 @@ msg:
 
 # ───────────────────────── 錯誤與拒絕（err） ─────────────────────────
 err:
+  boardName: "§7[告示]§r §c看板名稱限 1 到 16 個中英文、數字、_ 或 -。"
+  boardTime: "§7[告示]§r §c時段請兩格都填（例如 08:00 和 22:00），或兩格都留空。"
+  boardExists: "§7[告示]§r §c已經有同名的看板。"
   worldNotLoaded: "§7[告示]§r §c世界 ${0} 沒有載入。"
   unknownCommand: "§7[告示]§r §c未知指令，指令列表見 §e/sign help§c。"
   noPermission: "§7[告示]§r §c沒有此指令的權限。"
@@ -140,6 +144,14 @@ err:
 
 # ───────────────────────── 表單與告示牌牌面（ui） ─────────────────────────
 ui:
+  boards:
+    title: "跑馬燈看板"
+    intro: "代號：{broadcast}、{tps}、{load}、{online}、{uptime} 等"
+    add: "新增看板"
+    name: "看板名稱（牌子第二行）"
+    from: "顯示起始時間（留空為常駐）"
+    to: "顯示結束時間"
+    remove: "刪除這個看板"
   manage:
     title: "告示牌管理 (${0}/${1})"
     count: "共 ${0} 個功能牌，目前世界的由近到遠"
@@ -185,6 +197,7 @@ ui:
 
 # ───────────────────────── 後台文字（log） ─────────────────────────
 log:
+  broadcastUnavailable: "§e讀不到 tokaDisplay 的廣播：§a${0}"
   noCommand: "§e找不到 §a/sign§e 指令，無法設定候選"
   landConnected: "§b已連接 §atokaLand§b 與 §atokaPortal§b，tpl 與傳送牌可用"
   # ${0}＝例外類別名稱

@@ -21,6 +21,7 @@ help:
     - "jobs.cancel|§e/sign jobs cancel §7- §bCancel the remaining work (updated signs are not reverted)"
     - "force|§e--force §7- §bMay load existing chunks (batched by performance); creates no new chunks and skips no permission"
     - "p:manage|§e/sign menu §7- §bManagement window: list, search and visit function signs, change codes or redraw"
+    - "p:boards|§e/sign boards §7- §bScrolling boards: add, change, remove, display hours"
     - "p:edit|§e/sign edit §7- §bClick a plain sign to change four lines; a function sign to change its code"
     - "p:copy|§e/sign copy §7- §bClick a plain sign to copy its text"
     - "p:paste|§e/sign paste §7- §bClick a plain sign to paste the text"
@@ -58,6 +59,9 @@ msg:
   setDone: "§7[Sign]§r §aSign function set."
   done: "§7[Sign]§r §aDone."
 err:
+  boardName: "§7[Sign]§r §cA board name is 1 to 16 letters, digits, _ or -."
+  boardTime: "§7[Sign]§r §cFill both hours (for example 08:00 and 22:00) or leave both blank."
+  boardExists: "§7[Sign]§r §cA board with that name exists."
   worldNotLoaded: "§7[Sign]§r §cWorld ${0} is not loaded."
   unknownCommand: "§7[Sign]§r §cUnknown command; see §e/sign help§c."
   noPermission: "§7[Sign]§r §cYou do not have permission for this command."
@@ -91,6 +95,14 @@ err:
     leaveBlank2: "§7[Sign]§r §cLine 2 must be blank for this function."
     needCode: "§7[Sign]§r §cLine 2 needs the function code."
 ui:
+  boards:
+    title: "Scrolling boards"
+    intro: "Placeholders: {broadcast}, {tps}, {load}, {online}, {uptime} and so on"
+    add: "New board"
+    name: "Board name (line 2 of the sign)"
+    from: "Shown from (blank means always)"
+    to: "Shown until"
+    remove: "Remove this board"
   manage:
     title: "Signs (${0}/${1})"
     count: "${0} function signs, nearest in this world first"
@@ -127,6 +139,7 @@ ui:
     load: "Load ${0}%"
     net: "↑${0}K ↓${1}K"
 log:
+  broadcastUnavailable: "§eCannot read the broadcasts of tokaDisplay: §a${0}"
   noCommand: "§eCommand §a/sign§e not found; suggestions cannot be set"
   landConnected: "§bConnected to §atokaLand§b and §atokaPortal§b; tpl and teleport signs available"
   landUnavailable: "§etokaLand / tokaPortal unavailable, tpl signs paused: §a${0}"

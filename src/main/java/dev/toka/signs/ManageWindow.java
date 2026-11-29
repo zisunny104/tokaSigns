@@ -42,8 +42,11 @@ final class ManageWindow implements Listener {
     private final SignEvents events;
     private final Map<UUID, Open> open = new HashMap<>();
 
+    final BoardWindow boardWindow;
+
     ManageWindow(Main main, SignEvents events) {
         this.main = main;
+        this.boardWindow = new BoardWindow(main, this);
         this.events = events;
     }
 
@@ -76,6 +79,7 @@ final class ManageWindow implements Listener {
         var window = new FormWindowSimple(t("ui.manage.title", at + 1, pages), t("ui.manage.count", found.size()));
         List<Runnable> actions = new ArrayList<>();
         button(window, actions, t("ui.manage.search"), () -> search(player, filter));
+        if (Main.permits(player, "boards")) button(window, actions, t("ui.boards.title"), () -> boardWindow.list(player));
         if (!filter.equals(Filter.ALL)) button(window, actions, t("ui.manage.all"), () -> list(player, Filter.ALL, 0));
         for (var r : found.subList(at * PER_PAGE, Math.min(found.size(), (at + 1) * PER_PAGE)))
             button(window, actions, t("ui.manage.entry", r.id(), typeName(r.type()), r.code() == null ? "" : r.code(), r.world()),
@@ -180,14 +184,14 @@ final class ManageWindow implements Listener {
         actions.add(action);
     }
 
-    private void simple(Player player, FormWindowSimple window, List<Runnable> actions) {
+    void simple(Player player, FormWindowSimple window, List<Runnable> actions) {
         show(player, window, response -> {
             if (response instanceof FormResponseSimple answer && answer.getClickedButtonId() < actions.size())
                 actions.get(answer.getClickedButtonId()).run();
         });
     }
 
-    private void show(Player player, FormWindow window, Consumer<Object> answer) {
+    void show(Player player, FormWindow window, Consumer<Object> answer) {
         open.put(player.getUniqueId(), new Open(window, answer));
         player.showFormWindow(window);
     }

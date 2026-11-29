@@ -25,6 +25,7 @@
 | --- | --- | --- | --- |
 | `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
 | `/sign menu` | `/sign menu` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
+| `/sign boards` | `/sign boards` | 跑馬燈看板視窗：內容、顯示時段；`{broadcast}` 帶入 tokaDisplay 廣播 | `tokaSigns.boards` |
 | `/sign cancel` | `/sign cancel` | 取消操作，保留剪貼簿 | `tokaSigns.cancel`，所有人 |
 | `/sign status` | `/sign status` | 登記數、事件接管與保護服務狀態 | `tokaSigns.status` |
 | `/sign edit` | `/sign edit` | 點選告示牌後編輯 | `tokaSigns.edit` |
@@ -66,7 +67,6 @@
 | `signs.glow` | `true` | 讓功能牌文字發光並顯示外框；建立與修復會同步狀態給線上玩家 |
 | `status-sign.lines` | 標題、TPS、載入、流量 | 狀態牌四行；代號 `{tps}` `{load}` `{up}` `{down}` `{online}` `{max}` `{ping}` `{memory}` `{memory-max}` `{uptime}` |
 | `marquee.interval-ticks` | `10` | 跑馬燈每移動一個字的間隔（4–100） |
-| `marquee.boards.<名稱>.lines` | `welcome` 範例 | 看板四行；牌子寫 `scroll`／看板名稱，左右相鄰接成一面（類型 42） |
 | `maintenance.auto-clean.enabled` | `true` | 是否啟用自動清理 |
 | `maintenance.auto-clean.interval-minutes` | `10` | 兩次檢查相隔分鐘數 |
 | `maintenance.auto-clean.confirm-passes` | `3` | 連續幾次檢查都沒有牌子才移除（2 以上） |

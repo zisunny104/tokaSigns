@@ -26,7 +26,7 @@
 | 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.10` |
 | 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.11` |
 | 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.12` |
-| 呼叫礦車 | tokaTrain | `train`／節數；第 3 行來向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.51` |
+| 呼叫礦車 | tokaTrain | `train`／節數；第 3 行開往方向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.51` |
 | 購買商品 | tokaShop | `b`／商品代碼 | `tokaSigns.type.31` |
 | 回收商品 | tokaShop | `s`／商品代碼 | `tokaSigns.type.32` |
 | 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.33` |

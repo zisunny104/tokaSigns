@@ -42,7 +42,7 @@ help:
     - "type.33|§6[ §fitem | blank | blank | blank§6 ] §7- §bItem management"
     - "type.41|§6[ §fstatus | blank | blank | blank§6 ] §7- §bServer status"
     - "type.42|§6[ §fscroll | <board name> | blank | blank§6 ] §7- §bScrolling text (change boards with /sign boards; signs side by side join)"
-    - "type.51|§6[ §ftrain | <cars> | side | route§6 ] §7- §bCall a train (needs tokaTrain)"
+    - "type.51|§6[ §ftrain | <cars> | to | route§6 ] §7- §bCall a train (needs tokaTrain)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
 msg:
@@ -117,7 +117,7 @@ ui:
       types: "Types you may create: ${0}"
     train:
       label: "Trains"
-      body: "Click a train sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 train, line 2 the number of cars, such as 3.\nLine 3 may name the side it comes from (N, S, E, W), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /train bind and click the sign."
+      body: "Click a train sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 train, line 2 the number of cars, such as 3.\nLine 3 may name the direction it leaves to (N, S, E, W), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /train bind and click the sign."
     marquee:
       label: "Scrolling signs"
       body: "Write scroll on line 1 and the board name on line 2.\nSigns at the same height, facing the same way, side by side with the same name join into one board.\nChange boards with /sign boards, with optional daily hours.\n{broadcast} shows the server broadcasts (needs tokaDisplay)."

@@ -117,7 +117,7 @@ ui:
       types: "Types you may create: ${0}"
     train:
       label: "Trains"
-      body: "Click a train sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 train, line 2 the number of cars, such as 3.\nLine 3 may name the side it comes from (north south east west), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /train bind and click the sign."
+      body: "Click a train sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 train, line 2 the number of cars, such as 3.\nLine 3 may name the side it comes from (N, S, E, W), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /train bind and click the sign."
     marquee:
       label: "Scrolling signs"
       body: "Write scroll on line 1 and the board name on line 2.\nSigns at the same height, facing the same way, side by side with the same name join into one board.\nChange boards with /sign boards, with optional daily hours.\n{broadcast} shows the server broadcasts (needs tokaDisplay)."

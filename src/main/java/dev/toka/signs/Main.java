@@ -32,11 +32,12 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         try{
             var backend=Backend.valueOf(getConfig().getString("storage.backend","sqlite").toUpperCase(Locale.ROOT));
             registry=new SignRegistry(new StoreConfig(backend,getDataFolder().toPath().resolve("storage").resolve(backend.name().toLowerCase(Locale.ROOT)),1),error->getLogger().warning(messages.text("log.saveFailed",error.getClass().getSimpleName())));
-            actions.put(41,(p,r)->true);definitions.put(41,(p,r,lines)->statusLines());
+            actions.put(41,(p,r)->true);definitions.put(41,(p,r,lines)->statusLines());actions.put(Marquee.TYPE,(p,r)->true);definitions.put(Marquee.TYPE,(p,r,lines)->marqueeLines(r));
             maintenance=new SignMaintenance(this);cleaner=new OrphanCleaner(this);
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){maintenance.tick();cleaner.tick();}},1);
             instance=this;LandPortalIntegration.connect(this);var signEvents=new SignEvents(this);getServer().getPluginManager().registerEvents(signEvents,this);manager=new ManageWindow(this,signEvents);getServer().getPluginManager().registerEvents(manager,this);getServer().getPluginManager().registerEvents(this,this);configureCommandSuggestions();
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){updateStatusSigns();}},25);
+            getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){updateMarquees(tick);}},1);
             getLogger().info(messages.text("log.loaded",registry.records().size()));
         }catch(Exception error){getLogger().error(messages.text("log.storageFailed"));throw new IllegalStateException("Sign storage could not be loaded; keep the original data",error);}
     }
@@ -145,7 +146,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         Main m=service();if(!m.ownsEvents()||!m.allowed(player,sign,"activate"))return false;
         Action a=m.actions.get(sign.type());return a!=null&&a.execute(player,sign);
     }
-    boolean hasDefinition(int type){if(type==12&&!ownsEvents())return false;return type==41||type==33||displayDataProviders.containsKey(type)||definitions.containsKey(type);}
+    boolean hasDefinition(int type){if(type==12&&!ownsEvents())return false;return type==41||type==Marquee.TYPE||type==33||displayDataProviders.containsKey(type)||definitions.containsKey(type);}
     /** Single-record inspection; force may synchronously load one existing chunk. Prefer jobs for bulk work. */
     public static String inspectSign(int id,CommandSender actor,boolean force){
         Main m=service();if(!permits(actor,"inspect"))throw new IllegalArgumentException(tr("err.ex.noInspectPermission"));
@@ -223,6 +224,44 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
                 server.getNetwork().getUpload()/1024,server.getNetwork().getDownload()/1024,server.getOnlinePlayers().size(),server.getMaxPlayers(),
                 server.getOnlinePlayers().values().stream().mapToLong(cn.nukkit.Player::getPing).average().orElse(0),
                 runtime.totalMemory()-runtime.freeMemory(),runtime.maxMemory(),java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime()));
+    }
+    private long marqueeStep;
+    private void updateMarquees(int tick){
+        if(!ownsEvents()||tick%Math.max(4,Math.min(100,getConfig().getInt("marquee.interval-ticks",10)))!=0)return;
+        marqueeStep++;
+        for(var it=registry.maintenanceIterator();it.hasNext();){
+            var r=it.next();if(r.type()!=Marquee.TYPE)continue;
+            var world=getServer().getLevelByName(r.world());
+            if(world==null||!world.isChunkLoaded(r.x()>>4,r.z()>>4)||world.getChunkPlayers(r.x()>>4,r.z()>>4).isEmpty())continue;
+            var entity=world.getBlockEntity(new cn.nukkit.math.Vector3(r.x(),r.y(),r.z()));
+            if(!(entity instanceof cn.nukkit.blockentity.BlockEntitySign sign))continue;
+            try{var lines=marqueeLines(r);if(lines!=null&&!java.util.Arrays.equals(lines,sign.getText()))applySignText(sign,lines);}
+            catch(RuntimeException error){if(warned.first("marquee:"+r.id()))getLogger().warning(messages.text("log.statusUpdateFailed",r.id()));}
+        }
+    }
+    /** The part of its board this sign shows now, or null when config.yml has no board of that name. */
+    private String[] marqueeLines(SignRegistry.SignRecord r){
+        var world=getServer().getLevelByName(r.world());
+        if(r.code()==null||r.code().isBlank()||world==null)return null;
+        var board=getConfig().getStringList("marquee.boards."+r.code()+".lines");
+        if(board.isEmpty())return null;
+        var here=new Marquee.Pos(r.x(),r.y(),r.z());
+        int facing=facing(world,here);
+        var members=new java.util.HashSet<Marquee.Pos>();
+        for(var other:registry.records())
+            if(other.type()==Marquee.TYPE&&r.code().equals(other.code())&&r.world().equals(other.world())&&other.y()==r.y())
+                members.add(new Marquee.Pos(other.x(),other.y(),other.z()));
+        var row=Marquee.row(here,facing,pos->members.contains(pos)&&world.isChunkLoaded(pos.x()>>4,pos.z()>>4)&&facing(world,pos)==facing);
+        String[] out=new String[4];
+        for(int i=0;i<4;i++)out[i]=Marquee.line(i<board.size()?board.get(i):"",row.size(),marqueeStep)[row.indexOf(here)];
+        return out;
+    }
+    /** The side a sign's text faces (2 to 5), or 0 for a sign that does not line up with its neighbours. */
+    private static int facing(cn.nukkit.level.Level world,Marquee.Pos pos){
+        var block=world.getBlock(pos.x(),pos.y(),pos.z());
+        if(block instanceof cn.nukkit.block.BlockWallSign)return block.getDamage()&7;
+        if(block instanceof cn.nukkit.block.BlockSignPost)return switch(block.getDamage()){case 0->3;case 4->4;case 8->2;case 12->5;default->0;};
+        return 0;
     }
     private void updateStatusSigns(){
         if(!ownsEvents())return;

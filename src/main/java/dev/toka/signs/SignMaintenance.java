@@ -58,7 +58,7 @@ final class SignMaintenance {
             if(validText(refreshed))out.add("expectedRefreshText",GSON.toJsonTree(refreshed));
             // A sign whose lines are rewritten all the time by what it shows (the status sign) never equals one moment's text: only its glow is compared.
             var liveTypes=main.getConfig().exists("maintenance.live-types")?main.getConfig().getIntegerList("maintenance.live-types"):java.util.List.of(41);
-            boolean live=!refresh&&liveTypes.contains(r.type());
+            boolean live=!refresh&&(r.type()==Marquee.TYPE||liveTypes.contains(r.type()));
             boolean textMatches=live||Arrays.equals(before,expected)||(!refresh&&validText(refreshed)&&Arrays.equals(before,refreshed)),glowMatches=beforeGlowing==expectedGlowing;
             // Maintenance is also an explicit client resynchronization request. A matching server-side
             // state does not establish that the client received the latest text/glow packet.
@@ -91,7 +91,7 @@ final class SignMaintenance {
         }catch(Exception|LinkageError error){out.addProperty("error",error.getClass().getSimpleName());return result(out,"PROVIDER_ERROR");}
     }
     /** The word a sign of the type is written with on its first line. */
-    private static final Map<Integer,String> WORDS=Map.of(10,"tpr",11,"tpp",12,"tpl",13,"tps",21,"pay",31,"b",32,"s",33,"item",41,"status");
+    private static final Map<Integer,String> WORDS=Map.of(10,"tpr",11,"tpp",12,"tpl",13,"tps",21,"pay",31,"b",32,"s",33,"item",41,"status",42,"scroll");
     /** The layout the sign is written in: the type word, then the code; null for a type that has no such writing. */
     static String[] flashLayout(SignRegistry.SignRecord r){
         String word=WORDS.get(r.type());

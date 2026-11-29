@@ -71,6 +71,9 @@ permissions:
   tokaSigns.type.41:
     description: 建立或編輯伺服器狀態告示牌（類型 41）
     default: op
+  tokaSigns.type.42:
+    description: 建立或編輯跑馬燈告示牌（類型 42）
+    default: op
   tokaSigns.inspect:
     description: 使用 /sign inspect 檢查單一告示牌
     default: op

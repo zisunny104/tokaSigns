@@ -238,27 +238,30 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private void updateMarquees(int tick){
         if(!ownsEvents()||tick%Math.max(4,Math.min(100,getConfig().getInt("marquee.interval-ticks",10)))!=0)return;
         marqueeStep++;
+        // Taken once a step: every sign of a board shares them.
+        var all=registry.records();var texts=new java.util.HashMap<String,java.util.List<String>>();
         for(var it=registry.maintenanceIterator();it.hasNext();){
             var r=it.next();if(r.type()!=Marquee.TYPE)continue;
             var world=getServer().getLevelByName(r.world());
             if(world==null||!world.isChunkLoaded(r.x()>>4,r.z()>>4)||world.getChunkPlayers(r.x()>>4,r.z()>>4).isEmpty())continue;
             var entity=world.getBlockEntity(new cn.nukkit.math.Vector3(r.x(),r.y(),r.z()));
             if(!(entity instanceof cn.nukkit.blockentity.BlockEntitySign sign))continue;
-            try{var lines=marqueeLines(r);if(lines!=null&&!java.util.Arrays.equals(lines,sign.getText()))applySignText(sign,lines);}
+            try{var lines=marqueeLines(r,all,texts);if(lines!=null&&!java.util.Arrays.equals(lines,sign.getText()))applySignText(sign,lines);}
             catch(RuntimeException error){if(warned.first("marquee:"+r.id()))getLogger().warning(messages.text("log.statusUpdateFailed",r.id()));}
         }
     }
     /** The part of its board this sign shows now, or null when config.yml has no board of that name. */
-    private String[] marqueeLines(SignRegistry.SignRecord r){
+    private String[] marqueeLines(SignRegistry.SignRecord r){return marqueeLines(r,registry.records(),new java.util.HashMap<>());}
+    private String[] marqueeLines(SignRegistry.SignRecord r,java.util.Collection<SignRegistry.SignRecord> all,java.util.Map<String,java.util.List<String>> texts){
         var world=getServer().getLevelByName(r.world());
         if(r.code()==null||r.code().isBlank()||world==null)return null;
         var saved=boards.get(r.code());
         if(saved==null)return null;
-        var board=saved.shownAt(java.time.LocalTime.now())?boardLines(saved):java.util.List.<String>of();
+        var board=texts.computeIfAbsent(r.code(),code->saved.shownAt(java.time.LocalTime.now())?boardLines(saved):java.util.List.<String>of());
         var here=new Marquee.Pos(r.x(),r.y(),r.z());
         int facing=facing(world,here);
         var members=new java.util.HashSet<Marquee.Pos>();
-        for(var other:registry.records())
+        for(var other:all)
             if(other.type()==Marquee.TYPE&&r.code().equals(other.code())&&r.world().equals(other.world())&&other.y()==r.y())
                 members.add(new Marquee.Pos(other.x(),other.y(),other.z()));
         var row=Marquee.row(here,facing,pos->members.contains(pos)&&world.isChunkLoaded(pos.x()>>4,pos.z()>>4)&&facing(world,pos)==facing);

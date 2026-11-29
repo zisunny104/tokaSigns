@@ -24,6 +24,7 @@
 | 指令 | 用法 | 說明 | 權限 |
 | --- | --- | --- | --- |
 | `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
+| `/sign menu` | `/sign menu` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
 | `/sign cancel` | `/sign cancel` | 取消操作，保留剪貼簿 | `tokaSigns.cancel`，所有人 |
 | `/sign status` | `/sign status` | 登記數、事件接管與保護服務狀態 | `tokaSigns.status` |
 | `/sign edit` | `/sign edit` | 點選告示牌後編輯 | `tokaSigns.edit` |

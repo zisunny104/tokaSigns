@@ -48,6 +48,7 @@ help:
     - "jobs|§e/sign jobs §7- §b查看進度與統計"
     - "jobs.cancel|§e/sign jobs cancel §7- §b取消後續處理（不回復已更新的牌面）"
     - "force|§e--force §7- §b可載入既有區塊（依效能動態分批）；不產生新區塊，不略過權限"
+    - "p:manage|§e/sign menu §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
     - "p:edit|§e/sign edit §7- §b點選一般牌改四行；功能牌改代碼"
     - "p:copy|§e/sign copy §7- §b點選一般牌複製文字"
     - "p:paste|§e/sign paste §7- §b點選一般牌貼上文字"
@@ -100,6 +101,7 @@ msg:
 
 # ───────────────────────── 錯誤與拒絕（err） ─────────────────────────
 err:
+  worldNotLoaded: "§7[告示]§r §c世界 ${0} 沒有載入。"
   unknownCommand: "§7[告示]§r §c未知指令，指令列表見 §e/sign help§c。"
   noPermission: "§7[告示]§r §c沒有此指令的權限。"
   noExtraArgs: "§7[告示]§r §c此指令不接受其他參數。"
@@ -137,6 +139,26 @@ err:
 
 # ───────────────────────── 表單與告示牌牌面（ui） ─────────────────────────
 ui:
+  manage:
+    title: "告示牌管理 (${0}/${1})"
+    count: "共 ${0} 個功能牌，目前世界的由近到遠"
+    search: "搜尋"
+    all: "顯示全部"
+    entry: "#${0} ${1} ${2}\n${3}"
+    prev: "上一頁"
+    next: "下一頁"
+    close: "§c關閉"
+    back: "返回"
+    searchTitle: "搜尋告示牌"
+    any: "全部"
+    world: "世界"
+    query: "關鍵字"
+    queryHint: "編號、代碼或世界名稱"
+    sign: "告示牌 #${0}"
+    info: "類型：${0}\n代碼：${1}\n世界：${2}\n座標：${3}"
+    go: "傳送過去"
+    code: "修改代碼"
+    redraw: "重繪牌面"
   edit:
     # 編輯表單標題
     title: "告示牌編輯"

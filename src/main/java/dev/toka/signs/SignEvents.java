@@ -58,7 +58,7 @@ public final class SignEvents implements Listener {
         else form.addElement(new cn.nukkit.form.element.ElementInput(Main.tr("ui.edit.code"),"",r.code()==null?"":r.code()));
         edits.put(p.getUniqueId(),new Pending(r==null?b.getLevel().getFolderName():r.world(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),form,text,r));p.showFormWindow(form);
     }
-    private void applyDefinition(Player p,Block b,BlockEntitySign sign,int type,String code)throws Exception{
+    void applyDefinition(Player p,Block b,BlockEntitySign sign,int type,String code)throws Exception{
         if(!main.canDefine(p,type)){p.sendMessage(Main.tr("err.cannotDefine"));return;}
         if(code==null||code.length()>8192){p.sendMessage(Main.tr("err.input.badFormat"));return;}
         var old=record(b);var r=new SignRegistry.SignRecord(old==null?main.getRegistry().nextId():old.id(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,code,old==null?null:old.info(),old==null?-1:old.ticks());

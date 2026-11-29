@@ -17,6 +17,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     public interface DisplayDataProvider { String resolve(Player player,SignRegistry.SignRecord sign); }
     private static Main instance;
     private SignRegistry registry;
+    private ManageWindow manager;
     private SignMaintenance maintenance;
     private OrphanCleaner cleaner;
     private Messages messages;
@@ -34,7 +35,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
             actions.put(41,(p,r)->true);definitions.put(41,(p,r,lines)->statusLines());
             maintenance=new SignMaintenance(this);cleaner=new OrphanCleaner(this);
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){maintenance.tick();cleaner.tick();}},1);
-            instance=this;LandPortalIntegration.connect(this);getServer().getPluginManager().registerEvents(new SignEvents(this),this);getServer().getPluginManager().registerEvents(this,this);configureCommandSuggestions();
+            instance=this;LandPortalIntegration.connect(this);var signEvents=new SignEvents(this);getServer().getPluginManager().registerEvents(signEvents,this);manager=new ManageWindow(this,signEvents);getServer().getPluginManager().registerEvents(manager,this);getServer().getPluginManager().registerEvents(this,this);configureCommandSuggestions();
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){updateStatusSigns();}},25);
             getLogger().info(messages.text("log.loaded",registry.records().size()));
         }catch(Exception error){getLogger().error(messages.text("log.storageFailed"));throw new IllegalStateException("Sign storage could not be loaded; keep the original data",error);}
@@ -52,7 +53,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map made its enum references dangle.
         var next=new java.util.HashMap<String,CommandParameter[]>();
         next.put("default",new CommandParameter[]{
-            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
+            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","menu","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","fix","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
         next.put("jobs-cancel",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsJobs",new String[]{"jobs"})),CommandParameter.newEnum("operation",new cn.nukkit.command.data.CommandEnum("TokaSignsJobsAction",new String[]{"cancel"}))});
@@ -161,8 +162,8 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     boolean canDefine(Player p,int type){return permits(p,"type."+type)&&hasDefinition(type);}
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
         String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";
-        if(!Set.of("help","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
-        if(!permits(sender,op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
+        if(!Set.of("help","menu","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
+        if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
         if(Set.of("inspect","check","refresh","repair","jobs").contains(op)){
             try{
                 if(op.equals("jobs")){
@@ -184,6 +185,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         if(op.equals("reload")){reloadSettings();sender.sendMessage(messages.text("msg.reloaded"));return true;}
         if(op.equals("status")){sender.sendMessage(messages.text("msg.status",registry.records().size(),yesNo(ownsEvents()),policyOwner==null?messages.text("status.notReady"):policyOwner));return true;}
         if(!(sender instanceof Player p)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
+        if(op.equals("menu")){manager.list(p,ManageWindow.Filter.ALL,0);return true;}
         if(op.equals("cancel")){SignEvents.cancel(p);sender.sendMessage(messages.text("msg.cancelled"));return true;}
         if(!ownsEvents()){sender.sendMessage(messages.text("err.eventsNotOwned"));return true;}
         if(op.equals("set")){

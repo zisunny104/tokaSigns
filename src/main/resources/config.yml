@@ -22,7 +22,7 @@ messages:
 
 # 狀態牌（type 41）的四行內容，/sign reload 後套用。清空（[]）則使用語系檔的預設。
 # 可用代號：{tps}、{load}（tick 使用率 %）、{up}、{down}（每秒 KB，需支援流量統計的核心）、
-# {online}、{max}（在線人數與上限）、{ping}（平均延遲 ms）、{memory}、{memory-max}（MB）、{uptime}（時:分）
+# {online}、{max}（線上人數與上限）、{ping}（平均延遲 ms）、{memory}、{memory-max}（MB）、{uptime}（時:分）
 status-sign:
   lines:
     - "§r§a⦋狀態⦌§r"

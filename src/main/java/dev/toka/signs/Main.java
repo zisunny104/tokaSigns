@@ -215,7 +215,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     boolean glowEnabled(){return getConfig().getBoolean("signs.glow",true);}
     void applyGlow(cn.nukkit.blockentity.BlockEntitySign sign){sign.setGlowing(glowEnabled());sign.spawnToAll();}
     void applySignText(cn.nukkit.blockentity.BlockEntitySign sign,String[] lines){sign.setGlowing(glowEnabled());sign.setText(lines);sign.spawnToAll();}
-    private String[] statusLines(){return new String[]{messages.text("ui.statusSign.title"),messages.text("ui.statusSign.tps",String.format(Locale.ROOT,"%.1f",getServer().getTicksPerSecond())),messages.text("ui.statusSign.load",String.format(Locale.ROOT,"%.1f",getServer().getTickUsage())),messages.text("ui.statusSign.net",String.format(Locale.ROOT,"%.1f",getServer().getNetwork().getUpload()),String.format(Locale.ROOT,"%.1f",getServer().getNetwork().getDownload()))};}
+    private String[] statusLines(){return new String[]{messages.text("ui.statusSign.title"),messages.text("ui.statusSign.tps",String.format(Locale.ROOT,"%.1f",getServer().getTicksPerSecondAverage())),messages.text("ui.statusSign.load",String.format(Locale.ROOT,"%.1f",getServer().getTickUsageAverage()*100)),messages.text("ui.statusSign.online",getServer().getOnlinePlayers().size(),getServer().getMaxPlayers())};}
     private void updateStatusSigns(){
         if(!ownsEvents())return;
         for(var it=registry.maintenanceIterator();it.hasNext();){

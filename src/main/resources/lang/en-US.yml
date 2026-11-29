@@ -124,7 +124,7 @@ ui:
     title: "§r§a⦋Status⦌§r"
     tps: "TPS ${0}"
     load: "Load ${0}%"
-    net: "↑ ${0} ↓ ${1}"
+    online: "Online ${0}/${1}"
 log:
   noCommand: "§eCommand §a/sign§e not found; suggestions cannot be set"
   landConnected: "§bConnected to §atokaLand§b and §atokaPortal§b; tpl and teleport signs available"

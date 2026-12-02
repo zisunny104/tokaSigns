@@ -29,7 +29,18 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private final Map<Integer,Definition> definitions=new HashMap<>();
     private final Map<Integer,Integer> codeLines=new HashMap<>();
     private final Map<Integer,DisplayDataProvider> displayDataProviders=new HashMap<>();
-    public void onEnable(){
+        private StatusFile statusFile;
+
+    private java.util.Map<String, Object> statusFields() {
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("online", getServer().getOnlinePlayers().size());
+        m.put("signs", registry == null ? 0 : registry.records().size());
+        m.put("maintenanceRunning", maintenanceRunning());
+        return m;
+    }
+
+public void onEnable(){
+        statusFile = StatusFile.start(this, this::statusFields);
         saveDefaultConfig();
         boards=new Boards(new java.io.File(getDataFolder(),"boards.yml"));
         messages=new Messages(getClass().getClassLoader(),getDataFolder().toPath(),getConfig().getString("language","zh-TW"),line->getLogger().warning(line));
@@ -224,7 +235,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     static boolean permits(CommandSender sender,String operation){return sender.hasPermission("tokaSigns.admin")||sender.hasPermission("tokaSigns."+operation);}
     boolean canDefine(Player p,int type){return permits(p,"type."+type)&&hasDefinition(type);}
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
-        String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";
+        String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";if(statusFile!=null)statusFile.work(op);
         if(!Set.of("help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
         if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
         if(op.equals("boards")&&(args.length>1||!(sender instanceof Player))){boardsCommand(sender,args);return true;}

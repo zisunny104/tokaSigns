@@ -45,6 +45,18 @@ help:
     - "type.51|§6[ §ftrain | <cars> | to | route§6 ] §7- §bCall a train (needs tokaTrain)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
+bcmd:
+  none: "No boards."
+  line: "§e${0} §7hours ${1}, ${2} lines"
+  row: "§7Line ${0}: §f${1}"
+  added: "§aBoard ${0} added."
+  removed: "§aBoard ${0} removed."
+  saved: "§aBoard ${0} saved."
+  nosuch: "§cNo such board: ${0}"
+  badName: "§cName invalid or already used: ${0}"
+  badLine: "§cLine must be 1 to ${0} (one past the end adds a line, 8 at most)."
+  badTime: "§cTime is HH:mm; give both ends or use - for both."
+  usage: "§e/sign boards list|show|add|line|time|remove ..."
 msg:
   reply: "§7[Sign]§r §b${0}"
   jobCancelResult: "§7[Sign]§r §bCancel job: §a${0}"

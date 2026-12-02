@@ -43,11 +43,54 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){updateStatusSigns();}},25);
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){updateMarquees(tick);}},1);
             getLogger().info(messages.text("log.loaded",registry.records().size()));
+            // A hand edit of boards.yml is picked up without /sign reload.
+            getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){if(boards.changedOnDisk()){boards.load();configureCommandSuggestions();getLogger().info("§bboards.yml §a已重新讀取，共 §a"+boards.names().size()+" §b面");}}},100);
         }catch(Exception error){getLogger().error(messages.text("log.storageFailed"));throw new IllegalStateException("Sign storage could not be loaded; keep the original data",error);}
     }
     com.google.gson.JsonObject inspect(int id,CommandSender actor,boolean refresh){return maintenance.inspect(id,actor,refresh,false);}
     boolean maintenanceRunning(){return maintenance!=null&&maintenance.running();}
     OrphanCleaner cleaner(){return cleaner;}
+    /** /sign boards list|show|add|line|time|remove: the same data as the board window, usable from the console. */
+    private void boardsCommand(CommandSender sender,String[] args){
+        String sub=args.length>1?args[1].toLowerCase(Locale.ROOT):"list";
+        String name=args.length>2?boards.names().stream().filter(n->n.equalsIgnoreCase(args[2])).findFirst().orElse(args[2]):null;
+        var board=boards.get(name);
+        switch(sub){
+            case "list"->{
+                if(boards.names().isEmpty())sender.sendMessage(messages.text("bcmd.none"));
+                for(String n:boards.names()){var b=boards.get(n);sender.sendMessage(messages.text("bcmd.line",n,b.from().isEmpty()?"-":b.from()+"-"+b.to(),b.lines().size()));}
+            }
+            case "show"->{
+                if(board==null){sender.sendMessage(messages.text("bcmd.nosuch",String.valueOf(name)));return;}
+                for(int k=0;k<board.lines().size();k++)sender.sendMessage(messages.text("bcmd.row",k+1,board.lines().get(k)));
+            }
+            case "add"->{
+                if(!Boards.validName(name)||board!=null){sender.sendMessage(messages.text("bcmd.badName",String.valueOf(name)));return;}
+                boards.put(name,new Boards.Board(java.util.List.of("","","",""),"",""));
+                sender.sendMessage(messages.text("bcmd.added",name));configureCommandSuggestions();
+            }
+            case "remove","delete"->{
+                if(board==null){sender.sendMessage(messages.text("bcmd.nosuch",String.valueOf(name)));return;}
+                boards.remove(name);sender.sendMessage(messages.text("bcmd.removed",name));configureCommandSuggestions();
+            }
+            case "line"->{
+                if(board==null||args.length<4){sender.sendMessage(messages.text(board==null?"bcmd.nosuch":"bcmd.usage",String.valueOf(name)));return;}
+                int index;try{index=Integer.parseInt(args[3]);}catch(NumberFormatException e){sender.sendMessage(messages.text("bcmd.usage"));return;}
+                var lines=new ArrayList<>(board.lines());
+                if(index<1||index>lines.size()+1||index>8){sender.sendMessage(messages.text("bcmd.badLine",lines.size()));return;}
+                String text=String.join(" ",java.util.Arrays.copyOfRange(args,4,args.length));
+                if(index>lines.size())lines.add(text);else lines.set(index-1,text);
+                boards.put(name,new Boards.Board(lines,board.from(),board.to()));sender.sendMessage(messages.text("bcmd.saved",name));
+            }
+            case "time"->{
+                if(board==null||args.length<5){sender.sendMessage(messages.text(board==null?"bcmd.nosuch":"bcmd.usage",String.valueOf(name)));return;}
+                String from=args[3].equals("-")?"":args[3],to=args[4].equals("-")?"":args[4];
+                if(!Boards.validTime(from)||!Boards.validTime(to)||from.isEmpty()!=to.isEmpty()){sender.sendMessage(messages.text("bcmd.badTime"));return;}
+                boards.put(name,new Boards.Board(board.lines(),from,to));sender.sendMessage(messages.text("bcmd.saved",name));
+            }
+            default->sender.sendMessage(messages.text("bcmd.usage"));
+        }
+    }
     private void configureCommandSuggestions(){
         var command=getCommand("sign");
         if(command==null){getLogger().warning(messages.text("log.noCommand"));return;}
@@ -67,6 +110,16 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         next.put("repair",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsRepair",new String[]{"repair","fix"})),CommandParameter.newEnum("type",new cn.nukkit.command.data.CommandEnum("TokaSignsType",repairNames.toArray(new String[0]))),CommandParameter.newEnum("force",true,new cn.nukkit.command.data.CommandEnum("TokaSignsForce",new String[]{"--force"}))});
         next.put("set-id",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsSet",new String[]{"set"})),CommandParameter.newType("type",cn.nukkit.command.data.CommandParamType.INT),CommandParameter.newType("code",cn.nukkit.command.data.CommandParamType.STRING)});
         if(!names.isEmpty())next.put("set",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsSet",new String[]{"set"})),CommandParameter.newEnum("type",new cn.nukkit.command.data.CommandEnum("TokaSignsSetType",names.toArray(new String[0]))),CommandParameter.newType("code",cn.nukkit.command.data.CommandParamType.STRING)});
+        var boardNames=boards.names().stream().map(n->n.toLowerCase(Locale.ROOT)).distinct().sorted().toArray(String[]::new);
+        var boardWord=CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsBoards",new String[]{"boards"}));
+        next.put("boards-list",new CommandParameter[]{boardWord,CommandParameter.newEnum("do",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardsList",new String[]{"list"}))});
+        next.put("boards-add",new CommandParameter[]{boardWord,CommandParameter.newEnum("do",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardsAdd",new String[]{"add"})),CommandParameter.newType("name",cn.nukkit.command.data.CommandParamType.STRING)});
+        if(boardNames.length>0){
+            var pick=CommandParameter.newEnum("name",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardNames",boardNames));
+            next.put("boards-one",new CommandParameter[]{boardWord,CommandParameter.newEnum("do",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardsOne",new String[]{"show","remove","delete"})),pick});
+            next.put("boards-line",new CommandParameter[]{boardWord,CommandParameter.newEnum("do",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardsLine",new String[]{"line"})),pick,CommandParameter.newType("line",cn.nukkit.command.data.CommandParamType.INT),CommandParameter.newType("text",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)});
+            next.put("boards-time",new CommandParameter[]{boardWord,CommandParameter.newEnum("do",new cn.nukkit.command.data.CommandEnum("TokaSignsBoardsTime",new String[]{"time"})),pick,CommandParameter.newType("from",cn.nukkit.command.data.CommandParamType.STRING),CommandParameter.newType("to",cn.nukkit.command.data.CommandParamType.STRING)});
+        }
         registered.setCommandParameters(next);
         // Plugin reloads do not automatically refresh Bedrock's cached command list.
         getServer().getScheduler().scheduleTask(this,new cn.nukkit.scheduler.Task(){
@@ -96,7 +149,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     }
     private final WarnOnce warned=new WarnOnce();
     private void reloadSettings(){
-        reloadConfig();boards.load();warned.clear();if(cleaner!=null)cleaner.reset();
+        reloadConfig();boards.load();configureCommandSuggestions();warned.clear();if(cleaner!=null)cleaner.reset();
         messages.language(getConfig().getString("language","zh-TW"));
         LandPortalIntegration.close(this);LandPortalIntegration.connect(this);
         configureCommandSuggestions();
@@ -174,6 +227,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
         String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";
         if(!Set.of("help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
         if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
+        if(op.equals("boards")&&(args.length>1||!(sender instanceof Player))){boardsCommand(sender,args);return true;}
         if(Set.of("inspect","check","refresh","repair","jobs").contains(op)){
             try{
                 if(op.equals("jobs")){

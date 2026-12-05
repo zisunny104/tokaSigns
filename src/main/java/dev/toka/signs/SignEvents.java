@@ -20,7 +20,7 @@ public final class SignEvents implements Listener {
     private static final Map<UUID,String[]> clips=new HashMap<>();
     private record SetWindow(cn.nukkit.form.window.FormWindowCustom form,List<Integer> types){}
     private static final Map<UUID,SetWindow> setWindows=new HashMap<>();
-    private static final Map<String,Integer> TYPES=Map.ofEntries(Map.entry("tpr",10),Map.entry("tpp",11),Map.entry("tpl",12),Map.entry("tps",13),Map.entry("pay",21),Map.entry("b",31),Map.entry("s",32),Map.entry("item",33),Map.entry("status",41),Map.entry("scroll",42),Map.entry("train",51));
+    private static final Map<String,Integer> TYPES=Map.ofEntries(Map.entry("tpr",10),Map.entry("tpp",11),Map.entry("tpl",12),Map.entry("tps",13),Map.entry("pay",21),Map.entry("b",31),Map.entry("s",32),Map.entry("item",33),Map.entry("status",41),Map.entry("scroll",42),Map.entry("train",51),Map.entry("household",61));
     private static final UseNotice notice=new UseNotice(2000);
     private void notifyFailed(Player p){
         int seconds=Math.max(1,Math.min(60,main.getConfig().getInt("messages.use-failed-seconds",5)));

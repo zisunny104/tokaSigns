@@ -71,6 +71,7 @@ help:
     - "type.41|§6[ §fstatus | 留空 | 留空 | 留空§6 ] §7- §b伺服器狀態"
     - "type.42|§6[ §fscroll | <看板名稱> | 留空 | 留空§6 ] §7- §b跑馬燈（內容用 /sign boards 維護，左右相鄰會接成一面）"
     - "type.51|§6[ §ftrain | <節數> | 開往 | 路線§6 ] §7- §b呼叫礦車（需 tokaTrain）"
+    - "type.61|§6[ §fhousehold §6] §7- §b戶政櫃台，申請更改戶籍（需 tokaRegions）"
     - "break|§e破壞功能牌 §7- §b需要 tokaSigns.break 權限"
     - "*|§7顯示指令權限不代表任何位置都可修改；仍檢查保護服務、功能 provider 與接管狀態"
 
@@ -147,7 +148,7 @@ err:
     jobRunning: "§c已有維護工作執行中（§e/sign jobs§c）"
     signNotFound: "§c找不到告示牌 ID"
     badId: "§cID 必須為非負整數。"
-    badType: "§c類別請填 tpr、tpp、tpl、tps、pay、buy、sell、item、status、scroll、train、類型 ID 或 all。"
+    badType: "§c類別請填 tpr、tpp、tpl、tps、pay、buy、sell、item、status、scroll、train、household、類型 ID 或 all。"
   # 直接填寫四行時的檢查結果（SignInput 回傳這些 key）
   input:
     fourLines: "§7[告示]§r §c需要四行文字。"

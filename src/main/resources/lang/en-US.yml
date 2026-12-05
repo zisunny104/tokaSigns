@@ -43,6 +43,7 @@ help:
     - "type.41|§6[ §fstatus | blank | blank | blank§6 ] §7- §bServer status"
     - "type.42|§6[ §fscroll | <board name> | blank | blank§6 ] §7- §bScrolling text (change boards with /sign boards; signs side by side join)"
     - "type.51|§6[ §ftrain | <cars> | to | route§6 ] §7- §bCall a train (needs tokaTrain)"
+    - "type.61|§6[ §fhousehold §6] §7- §bHousehold desk: ask to change the household (needs tokaRegions)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
 bcmd:
@@ -101,7 +102,7 @@ err:
     jobRunning: "§cA maintenance job is already running (§e/sign jobs§c)"
     signNotFound: "§cSign ID not found"
     badId: "§cThe ID must be a non-negative integer."
-    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, train, a type ID or all."
+    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, train, household, a type ID or all."
   input:
     fourLines: "§7[Sign]§r §cFour lines of text are needed."
     badFormat: "§7[Sign]§r §cThe text is malformed or too long."

@@ -91,7 +91,7 @@ final class SignMaintenance {
         }catch(Exception|LinkageError error){out.addProperty("error",error.getClass().getSimpleName());return result(out,"PROVIDER_ERROR");}
     }
     /** The word a sign of the type is written with on its first line. */
-    private static final Map<Integer,String> WORDS=Map.ofEntries(Map.entry(10,"tpr"),Map.entry(11,"tpp"),Map.entry(12,"tpl"),Map.entry(13,"tps"),Map.entry(21,"pay"),Map.entry(31,"b"),Map.entry(32,"s"),Map.entry(33,"item"),Map.entry(41,"status"),Map.entry(42,"scroll"),Map.entry(51,"train"));
+    private static final Map<Integer,String> WORDS=Map.ofEntries(Map.entry(10,"tpr"),Map.entry(11,"tpp"),Map.entry(12,"tpl"),Map.entry(13,"tps"),Map.entry(21,"pay"),Map.entry(31,"b"),Map.entry(32,"s"),Map.entry(33,"item"),Map.entry(41,"status"),Map.entry(42,"scroll"),Map.entry(51,"train"),Map.entry(61,"household"));
     /** The layout the sign is written in: the type word, then the code; null for a type that has no such writing. */
     static String[] flashLayout(SignRegistry.SignRecord r){
         String word=WORDS.get(r.type());

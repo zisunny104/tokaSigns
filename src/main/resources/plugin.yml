@@ -1,6 +1,6 @@
 name: tokaSigns
 main: dev.toka.signs.Main
-version: 0.5.11
+version: 0.5.12
 api: ["1.0.4"]
 author: zisunny104
 softdepend: [tokaRegions, tokaLand, tokaPortal, tokaDisplay]
@@ -82,6 +82,9 @@ permissions:
     default: op
   tokaSigns.type.51:
     description: 建立或編輯礦車呼叫告示牌（類型 51）
+    default: op
+  tokaSigns.type.61:
+    description: 建立或編輯戶政櫃台告示牌（類型 61）
     default: op
   tokaSigns.inspect:
     description: 使用 /sign inspect 檢查單一告示牌

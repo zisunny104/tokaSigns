@@ -44,6 +44,7 @@ public class LangFileTest {
         }
         assertFalse(used.isEmpty());
         for (String key : used) {
+            if (key.contains(".json")) continue; // a file name, not a text key
             assertTrue("source uses a key missing from zh-TW.yml: " + key, keys.contains(key));
         }
     }

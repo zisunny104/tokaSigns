@@ -44,6 +44,7 @@ public void onEnable(){
         saveDefaultConfig();
         boards=new Boards(new java.io.File(getDataFolder(),"boards.yml"));
         messages=new Messages(getClass().getClassLoader(),getDataFolder().toPath(),getConfig().getString("language","zh-TW"),line->getLogger().warning(line));
+        registerCommand("sign", null, messages.text("registration.sign.description"), messages.text("registration.sign.usage"), "signs");
         try{
             var backend=Backend.valueOf(getConfig().getString("storage.backend","sqlite").toUpperCase(Locale.ROOT));
             registry=new SignRegistry(new StoreConfig(backend,getDataFolder().toPath().resolve("storage").resolve(backend.name().toLowerCase(Locale.ROOT)),1),error->getLogger().warning(messages.text("log.saveFailed",error.getClass().getSimpleName())));
@@ -379,6 +380,17 @@ public void onEnable(){
         }
     }
     public void onDisable(){LandPortalIntegration.close(this);if(maintenance!=null)maintenance.close();instance=null;actions.clear();definitions.clear();displayDataProviders.clear();SignEvents.clear();policy=null;if(registry!=null)try{registry.close();}catch(Exception error){getLogger().warning(messages.text("log.storageCloseFailed"));}}
+
+    /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
+    private void registerCommand(String name, String permission, String description, String usage, String... aliases) {
+        if (getCommand(name) != null) return;
+        var command = new cn.nukkit.command.PluginCommand<>(name, this);
+        command.setDescription(description);
+        command.setUsage(usage);
+        if (permission != null) command.setPermission(permission);
+        if (aliases.length > 0) command.setAliases(aliases);
+        getServer().getCommandMap().register(getDescription().getName(), command);
+    }
 }
 
 

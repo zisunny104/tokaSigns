@@ -226,3 +226,7 @@ status:
     paste: "paste"
     edit: "edit"
     set: "set a function"
+registration:
+  sign:
+    description: "Sign management, copy and paste"
+    usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|fix|jobs|reload> [args] (see /sign help)"

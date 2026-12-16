@@ -300,3 +300,7 @@ status:
     paste: "貼上"
     edit: "編輯"
     set: "功能設定"
+registration:
+  sign:
+    description: "告示牌管理與複製貼上"
+    usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|fix|jobs|reload> [參數]（/sign help 查看完整說明）"

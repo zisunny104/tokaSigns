@@ -1,15 +1,10 @@
 name: tokaSigns
 main: dev.toka.signs.Main
-version: 0.5.12
+version: 0.5.13
 api: ["1.0.4"]
 author: zisunny104
 softdepend: [tokaRegions, tokaLand, tokaPortal, tokaDisplay]
 description: Nukkit 告示牌管理：功能牌設定、維護檢查與修復
-commands:
-  sign:
-    aliases: [signs]
-    description: 告示牌管理與複製貼上
-    usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|fix|jobs|reload> [參數]（/sign help 查看完整說明）"
 permissions:
   tokaSigns.admin:
     description: 告示牌整體管理權限，視為擁有下列所有權限

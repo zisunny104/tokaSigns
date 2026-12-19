@@ -115,6 +115,8 @@
 - **功能牌點了沒反應？** 用 `/sign status` 確認事件接管為是、保護服務已就緒，且該類型的插件已啟用。
 - **看不到某個類型可以設定？** 需要該類型的 `tokaSigns.type.<ID>` 權限，且提供該類型的插件已就緒。
 
+補齊使用 `repair` 與 `boards delete`；`fix`、`boards remove` 仍可手動輸入。
+
 ## 依賴
 
 ### 必要
@@ -143,6 +145,3 @@ Java 版本見 `pom.xml`。建置：`build.ps1`。
 Copyright © zisunny104 與貢獻者。
 
 [授權沿革與致謝](ACKNOWLEDGMENTS.md)
-
-
-指令補齊只列標準寫法，既有的同義簡寫仍可手動輸入；大量名稱可繼續輸入以縮小清單，實際顯示行數由客戶端決定。

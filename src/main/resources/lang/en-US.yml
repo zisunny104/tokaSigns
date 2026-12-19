@@ -229,4 +229,4 @@ status:
 registration:
   sign:
     description: "Sign management, copy and paste"
-    usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|fix|jobs|reload> [args] (see /sign help)"
+    usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|jobs|reload> [args] (see /sign help)"

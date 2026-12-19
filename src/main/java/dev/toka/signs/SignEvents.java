@@ -41,7 +41,7 @@ public final class SignEvents implements Listener {
         form.addElement(new cn.nukkit.form.element.ElementLabel(Main.tr("ui.set.hint")));
         form.addElement(new cn.nukkit.form.element.ElementDropdown(Main.tr("ui.set.type"),labels));
         form.addElement(new cn.nukkit.form.element.ElementInput(Main.tr("ui.set.code"),Main.tr("ui.set.codeHint"),""));
-        setWindows.put(p.getUniqueId(),new SetWindow(form,types));p.showFormWindow(form);
+        if(p.showFormWindow(form)<0)return;setWindows.put(p.getUniqueId(),new SetWindow(form,types));
     }
     static void setDefinitionMode(Player p,String type,String code){
         Integer n=TYPES.get(type.toLowerCase(Locale.ROOT));if(type.equalsIgnoreCase("buy"))n=31;if(type.equalsIgnoreCase("sell"))n=32;
@@ -56,7 +56,8 @@ public final class SignEvents implements Listener {
         var form=new cn.nukkit.form.window.FormWindowCustom(Main.tr("ui.edit.title"));String[] text=sign.getText().clone();form.addElement(new cn.nukkit.form.element.ElementHeader(Main.tr("ui.edit.title")));
         if(r==null)for(int i=0;i<4;i++)form.addElement(new cn.nukkit.form.element.ElementInput(Main.tr("ui.edit.line",i+1),"",text[i]));
         else form.addElement(new cn.nukkit.form.element.ElementInput(Main.tr("ui.edit.code"),"",r.code()==null?"":r.code()));
-        edits.put(p.getUniqueId(),new Pending(r==null?b.getLevel().getFolderName():r.world(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),form,text,r));p.showFormWindow(form);
+        if(p.showFormWindow(form)<0)return;
+        edits.put(p.getUniqueId(),new Pending(r==null?b.getLevel().getFolderName():r.world(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),form,text,r));
     }
     void applyDefinition(Player p,Block b,BlockEntitySign sign,int type,String code)throws Exception{
         if(!main.canDefine(p,type)){p.sendMessage(Main.tr("err.cannotDefine"));return;}

@@ -194,8 +194,8 @@ final class ManageWindow implements Listener {
     }
 
     void show(Player player, FormWindow window, Consumer<Object> answer) {
+        if (player.showFormWindow(window) < 0) return;
         open.put(player.getUniqueId(), new Open(window, answer));
-        player.showFormWindow(window);
     }
 
     @EventHandler public void answered(PlayerFormRespondedEvent event) {

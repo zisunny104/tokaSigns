@@ -23,7 +23,7 @@ cmd:
     usageInspect: "/sign inspect <非負整數ID> [--force]"
     # /sign check、/sign refresh 的用法；${0}＝子指令名稱（check 或 refresh）
     usageMaint: "/sign ${0} <非負整數ID|all> [--force]"
-    # /sign repair、/sign fix 的用法
+    # /sign repair、/sign repair 的用法
     usageRepair: "/sign repair <類別名稱或ID|all> [--force]"
     # /sign jobs 的用法
     usageJobs: "/sign jobs [cancel]"

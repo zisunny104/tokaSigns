@@ -13,7 +13,7 @@
 | 複製貼上 | `/sign copy`、`/sign paste` 後點告示牌 | `tokaSigns.copy`、`tokaSigns.paste` |
 | 狀態牌 | 第一行寫 `status`；內容由 `status-sign.lines` 決定 | `tokaSigns.type.41` |
 | 跑馬燈 | 第一行 `scroll`、第二行看板名稱；`/sign boards` 維護內容與顯示時段 | `tokaSigns.type.42`、`tokaSigns.boards` |
-| 管理視窗 | `/sign menu`：列表、搜尋、傳送、改代碼、重繪（不刪除） | `tokaSigns.manage` |
+| 管理視窗 | `/sign admin`：列表、搜尋、傳送、改代碼、重繪（不刪除） | `tokaSigns.manage` |
 | 檢查與修復 | `/sign check`、`refresh`、`repair` | 見指令表 |
 | 自動清理與修復 | 背景執行 | 設定 `maintenance.auto-clean.*` |
 
@@ -51,7 +51,7 @@
 | --- | --- | --- | --- |
 | `/sign guide` | `/sign guide` | 教學與功能狀態視窗 | `tokaSigns.guide`，所有人 |
 | `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
-| `/sign menu` | `/sign menu` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
+| `/sign admin` | `/sign admin` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
 | `/sign boards` | `/sign boards` | 跑馬燈看板視窗：內容、顯示時段；`{broadcast}` 帶入 tokaDisplay 廣播 | `tokaSigns.boards` |
 | `/sign cancel` | `/sign cancel` | 取消操作，保留剪貼簿 | `tokaSigns.cancel`，所有人 |
 | `/sign reload` | `/sign reload` | 重讀設定、語言與看板 | `tokaSigns.reload` |
@@ -145,3 +145,12 @@ Java 版本見 `pom.xml`。建置：`build.ps1`。
 Copyright © zisunny104 與貢獻者。
 
 [授權沿革與致謝](ACKNOWLEDGMENTS.md)
+
+
+## 指令入口
+
+`/sign` 顯示插件簡介與可用入口，`/sign help` 查看完整指令說明。
+`/sign menu` 開啟一般視窗，依原有功能權限提供操作。
+`/sign admin` 開啟管理視窗，需具備對應管理權限。
+原本由 `/sign menu` 開啟的管理視窗改由 `/sign admin` 開啟。
+後台使用文字指令；視窗需在遊戲內開啟。

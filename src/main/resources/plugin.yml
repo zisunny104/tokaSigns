@@ -1,6 +1,6 @@
 name: tokaSigns
 main: dev.toka.signs.Main
-version: 0.5.15
+version: 0.5.16
 api: ["1.0.4"]
 author: zisunny104
 softdepend: [tokaRegions, tokaLand, tokaPortal, tokaDisplay]
@@ -34,7 +34,7 @@ permissions:
     description: 使用 /sign paste 貼上一般告示牌文字
     default: op
   tokaSigns.manage:
-    description: 使用 /sign menu 開啟告示牌管理視窗（列表、搜尋、傳送）
+    description: 使用 /sign admin 開啟告示牌管理視窗（列表、搜尋、傳送）
     default: op
   tokaSigns.boards:
     description: 使用 /sign boards 維護跑馬燈看板

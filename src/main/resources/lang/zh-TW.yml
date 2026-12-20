@@ -49,7 +49,7 @@ help:
     - "jobs.cancel|§e/sign jobs cancel §7- §b取消後續處理（不回復已更新的牌面）"
     - "force|§e--force §7- §b可載入既有區塊（依效能動態分批）；不產生新區塊，不略過權限"
     - "p:guide|§e/sign guide §7- §b告示牌教學與功能狀態視窗"
-    - "p:manage|§e/sign menu §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
+    - "p:manage|§e/sign admin §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
     - "p:boards|§e/sign boards §7- §b跑馬燈看板視窗：新增、修改、刪除、顯示時段"
     - "p:edit|§e/sign edit §7- §b點選一般牌改四行；功能牌改代碼"
     - "p:copy|§e/sign copy §7- §b點選一般牌複製文字"
@@ -185,7 +185,7 @@ ui:
       body: "牌子第一行寫 scroll，第二行寫看板名稱。\n同一高度、同一朝向、左右相鄰且同名的牌子會接成一面長看板。\n看板內容用 /sign boards 維護，可設定每天的顯示時段。\n{broadcast} 會帶入伺服器廣播（需 tokaDisplay）。"
     manage:
       label: "管理告示牌"
-      body: "/sign menu：依距離列出功能牌，可依類型、世界、關鍵字搜尋，傳送過去、改代碼或重繪。管理視窗不會刪除告示牌。"
+      body: "/sign admin：依距離列出功能牌，可依類型、世界、關鍵字搜尋，傳送過去、改代碼或重繪。管理視窗不會刪除告示牌。"
     maintain:
       label: "檢查與修復"
       body: "/sign check <ID|all>：只檢查不修改。\n/sign refresh <ID|all>：依登記重寫牌面。\n/sign repair <類別|all>：檢查並修復。\n/sign jobs：查看進度。\n加上 --force 會載入未載入的區塊。"
@@ -304,3 +304,11 @@ registration:
   sign:
     description: "告示牌管理與複製貼上"
     usage: "/sign <help|guide|menu|boards|status|edit|copy|paste|set|cancel|inspect|check|refresh|repair|jobs|reload> [參數]（/sign help 查看完整說明）"
+
+
+entry:
+  description: '告示牌互動、編輯、狀態顯示與維護。'
+  help: '/sign help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'
+  menu: '/sign menu 開啟一般視窗'
+  admin: '/sign admin 開啟管理視窗'

@@ -113,7 +113,7 @@ public void onEnable(){
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map made its enum references dangle.
         var next=new java.util.HashMap<String,CommandParameter[]>();
         next.put("default",new CommandParameter[]{
-            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload"})),
+            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","guide","menu","admin","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
         next.put("jobs-cancel",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsJobs",new String[]{"jobs"})),CommandParameter.newEnum("operation",new cn.nukkit.command.data.CommandEnum("TokaSignsJobsAction",new String[]{"cancel"}))});
@@ -236,9 +236,16 @@ public void onEnable(){
     static boolean permits(CommandSender sender,String operation){return sender.hasPermission("tokaSigns.admin")||sender.hasPermission("tokaSigns."+operation);}
     boolean canDefine(Player p,int type){return permits(p,"type."+type)&&hasDefinition(type);}
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
+        if (args.length == 0) {
+            sender.sendMessage(messages.text("entry.description"));
+            if (sender instanceof cn.nukkit.Player && (permits(sender,"guide"))) sender.sendMessage(messages.text("entry.menu"));
+            sender.sendMessage(messages.text("entry.help"));
+            if (sender instanceof cn.nukkit.Player && (permits(sender,"manage"))) sender.sendMessage(messages.text("entry.admin"));
+            return true;
+        }
         String op=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);if(op.equals("fix"))op="repair";if(statusFile!=null)statusFile.work(op);
-        if(!Set.of("help","guide","menu","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
-        if(!permits(sender,op.equals("menu")?"manage":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
+        if(!Set.of("help","guide","menu","admin","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload").contains(op)){sender.sendMessage(messages.text("err.unknownCommand"));return true;}
+        if(!permits(sender,op.equals("admin")?"manage":op.equals("menu")?"guide":op)){sender.sendMessage(messages.text("err.noPermission"));return true;}
         if(op.equals("boards")&&(args.length>1||!(sender instanceof Player))){boardsCommand(sender,args);return true;}
         if(Set.of("inspect","check","refresh","repair","jobs").contains(op)){
             try{
@@ -261,8 +268,8 @@ public void onEnable(){
         if(op.equals("reload")){reloadSettings();sender.sendMessage(messages.text("msg.reloaded"));return true;}
         if(op.equals("status")){sender.sendMessage(statusReport());return true;}
         if(!(sender instanceof Player p)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
-        if(op.equals("guide")){manager.guideWindow.open(p);return true;}
-        if(op.equals("menu")){manager.list(p,ManageWindow.Filter.ALL,0);return true;}
+        if(op.equals("guide")||op.equals("menu")){manager.guideWindow.open(p);return true;}
+        if(op.equals("admin")){manager.list(p,ManageWindow.Filter.ALL,0);return true;}
         if(op.equals("boards")){manager.boardWindow.list(p);return true;}
         if(op.equals("cancel")){SignEvents.cancel(p);sender.sendMessage(messages.text("msg.cancelled"));return true;}
         if(!ownsEvents()){sender.sendMessage(messages.text("err.eventsNotOwned"));return true;}

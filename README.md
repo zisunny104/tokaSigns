@@ -2,13 +2,13 @@
 
 告示牌插件：一般告示牌的複製與編輯、點一下就執行的功能牌、狀態牌、跑馬燈，以及檢查與修復。指令是 `/sign`（別名 `/signs`）。
 
-遊戲內說明：`/sign guide`（安裝 tokaProfiles 時，也可從城市通的「告示牌」開啟）。視窗依權限顯示可看的教學。
+遊戲內說明：`/sign menu`（安裝 tokaProfiles 時，也可從城市通的「告示牌」開啟）。視窗依權限顯示可看的教學。
 
 ## 基礎功能（只需 tokaSigns）
 
 | 功能 | 怎麼用 | 權限 |
 | --- | --- | --- |
-| 教學與功能狀態 | `/sign guide`：各功能是否可用、用法教學 | `tokaSigns.guide`，所有人 |
+| 教學與功能狀態 | `/sign menu`：各功能是否可用、用法教學 | `tokaSigns.guide`，所有人 |
 | 編輯牌面 | `/sign edit` 後點告示牌：一般牌改四行，功能牌改代碼 | `tokaSigns.edit` |
 | 複製貼上 | `/sign copy`、`/sign paste` 後點告示牌 | `tokaSigns.copy`、`tokaSigns.paste` |
 | 狀態牌 | 第一行寫 `status`；內容由 `status-sign.lines` 決定 | `tokaSigns.type.41` |
@@ -35,7 +35,7 @@
 | 城市通入口 | tokaProfiles | 城市通的「告示牌」 | `tokaSigns.guide` |
 | 狀態牌的流量數值 | 支援流量統計的伺服器核心 | `{up}`、`{down}`；其他核心顯示 0 | 同狀態牌 |
 
-第 3、4 行除了類型自己註冊使用的以外要留空；目前只有 `train` 使用。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign guide` 的「功能狀態」會列出哪些類型可用。
+第 3、4 行除了類型自己註冊使用的以外要留空；目前只有 `train` 使用。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign menu` 的「功能狀態」會列出哪些類型可用。
 
 ## 告示牌代號
 
@@ -49,7 +49,7 @@
 
 | 指令 | 用法 | 說明 | 權限 |
 | --- | --- | --- | --- |
-| `/sign guide` | `/sign guide` | 教學與功能狀態視窗 | `tokaSigns.guide`，所有人 |
+| `/sign menu` | `/sign menu` | 教學與功能狀態視窗 | `tokaSigns.guide`，所有人 |
 | `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
 | `/sign admin` | `/sign admin` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
 | `/sign boards` | `/sign boards` | 跑馬燈看板視窗：內容、顯示時段；`{broadcast}` 帶入 tokaDisplay 廣播 | `tokaSigns.boards` |
@@ -156,3 +156,5 @@ Copyright © zisunny104 與貢獻者。
 後台使用文字指令；視窗需在遊戲內開啟。
 
 `/sign help [頁碼]` 每頁最多六項，依原有權限顯示說明。
+
+`/sign guide` 仍可開啟教學視窗，指令提示使用 `/sign menu`。

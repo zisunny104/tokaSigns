@@ -20,7 +20,7 @@ help:
     - "jobs|§e/sign jobs §7- §bProgress and statistics"
     - "jobs.cancel|§e/sign jobs cancel §7- §bCancel the remaining work (updated signs are not reverted)"
     - "force|§e--force §7- §bMay load existing chunks (batched by performance); creates no new chunks and skips no permission"
-    - "p:guide|§e/sign guide §7- §bGuide and feature status window"
+    - "p:guide|§e/sign menu §7- §bGuide and feature status window"
     - "p:manage|§e/sign admin §7- §bManagement window: list, search and visit function signs, change codes or redraw"
     - "p:boards|§e/sign boards §7- §bScrolling boards: add, change, remove, display hours"
     - "p:edit|§e/sign edit §7- §bClick a plain sign to change four lines; a function sign to change its code"

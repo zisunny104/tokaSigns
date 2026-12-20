@@ -113,7 +113,7 @@ public void onEnable(){
         // Built aside and swapped in whole: the network thread encodes the command list at any moment, and a half-built map made its enum references dangle.
         var next=new java.util.HashMap<String,CommandParameter[]>();
         next.put("default",new CommandParameter[]{
-            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","guide","menu","admin","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload"})),
+            CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","menu","admin","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
         next.put("help",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsHelpPage","help")),CommandParameter.newType("page",true,cn.nukkit.command.data.CommandParamType.INT)});

@@ -48,7 +48,7 @@ help:
     - "jobs|§e/sign jobs §7- §b查看進度與統計"
     - "jobs.cancel|§e/sign jobs cancel §7- §b取消後續處理（不回復已更新的牌面）"
     - "force|§e--force §7- §b可載入既有區塊（依效能動態分批）；不產生新區塊，不略過權限"
-    - "p:guide|§e/sign guide §7- §b告示牌教學與功能狀態視窗"
+    - "p:guide|§e/sign menu §7- §b告示牌教學與功能狀態視窗"
     - "p:manage|§e/sign admin §7- §b管理視窗：列出、搜尋、傳送到功能牌，改代碼或重繪"
     - "p:boards|§e/sign boards §7- §b跑馬燈看板視窗：新增、修改、刪除、顯示時段"
     - "p:edit|§e/sign edit §7- §b點選一般牌改四行；功能牌改代碼"

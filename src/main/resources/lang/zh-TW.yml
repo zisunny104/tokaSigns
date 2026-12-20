@@ -312,3 +312,4 @@ entry:
   playerOnly: '只能在遊戲內使用。'
   menu: '/sign menu 開啟一般視窗'
   admin: '/sign admin 開啟管理視窗'
+  page: '第 ${0}/${1} 頁 · /sign help <頁碼>'

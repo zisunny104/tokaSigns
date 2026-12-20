@@ -116,6 +116,7 @@ public void onEnable(){
             CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsAction",new String[]{"help","guide","menu","admin","boards","status","edit","copy","paste","set","cancel","inspect","check","refresh","repair","jobs","reload"})),
             CommandParameter.newType("arguments",true,cn.nukkit.command.data.CommandParamType.RAWTEXT)
         });
+        next.put("help",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsHelpPage","help")),CommandParameter.newType("page",true,cn.nukkit.command.data.CommandParamType.INT)});
         next.put("jobs-cancel",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsJobs",new String[]{"jobs"})),CommandParameter.newEnum("operation",new cn.nukkit.command.data.CommandEnum("TokaSignsJobsAction",new String[]{"cancel"}))});
         next.put("inspect",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsInspect",new String[]{"inspect"})),CommandParameter.newType("id",cn.nukkit.command.data.CommandParamType.INT),CommandParameter.newEnum("force",true,new cn.nukkit.command.data.CommandEnum("TokaSignsForce",new String[]{"--force"}))});
         next.put("maintenance",new CommandParameter[]{CommandParameter.newEnum("action",new cn.nukkit.command.data.CommandEnum("TokaSignsMaintenance",new String[]{"check","refresh"})),CommandParameter.newEnum("target",new cn.nukkit.command.data.CommandEnum("TokaSignsTarget",new String[]{"all"})),CommandParameter.newEnum("force",true,new cn.nukkit.command.data.CommandEnum("TokaSignsForce",new String[]{"--force"}))});
@@ -263,8 +264,9 @@ public void onEnable(){
                 sender.sendMessage(messages.text("msg.jobQueued",startMaintenance(op,id,type,sender,force)));
             }catch(IllegalArgumentException|IllegalStateException e){reply(sender,e.getMessage());}return true;
         }
+        if(op.equals("help")){if(args.length>2){sender.sendMessage(messages.text("entry.help"));return true;}sendHelp(sender,args.length>1?args[1]:null);return true;}
         if(!op.equals("set")&&args.length>1){sender.sendMessage(messages.text("err.noExtraArgs"));return true;}
-        if(op.equals("help")){sendHelp(sender);return true;}
+
         if(op.equals("reload")){reloadSettings();sender.sendMessage(messages.text("msg.reloaded"));return true;}
         if(op.equals("status")){sender.sendMessage(statusReport());return true;}
         if(!(sender instanceof Player p)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
@@ -281,11 +283,12 @@ public void onEnable(){
         SignEvents.setMode(p,op);return true;
     }
     /** Lines of help.sign look like "tag|text"; the tag decides who sees the line (see lang/zh-TW.yml). */
-    private void sendHelp(CommandSender sender){
+    private void sendHelp(CommandSender sender,String requested){
+        List<String> lines=new ArrayList<>();
         var types=new TreeSet<Integer>(definitions.keySet());types.addAll(displayDataProviders.keySet());types.add(33);
         types.removeIf(type->!hasDefinition(type)||!permits(sender,"type."+type));
         for(String line:messages.lines("help.sign",types)){
-            int bar=line.indexOf('|');if(bar<0){sender.sendMessage(line);continue;}
+            int bar=line.indexOf('|');if(bar<0){lines.add(line);continue;}
             String tag=line.substring(0,bar);boolean playerOnly=tag.startsWith("p:");if(playerOnly)tag=tag.substring(2);
             if(playerOnly&&!(sender instanceof Player))continue;
             boolean show;
@@ -294,8 +297,12 @@ public void onEnable(){
                 int type;try{type=Integer.parseInt(tag.substring(5));}catch(NumberFormatException e){continue;}
                 show=permits(sender,"set")&&hasDefinition(type)&&permits(sender,tag);
             }else show=permits(sender,tag);
-            if(show)sender.sendMessage(line.substring(bar+1));
+            if(show)lines.add(line.substring(bar+1));
         }
+        if(!lines.isEmpty())sender.sendMessage(lines.removeFirst());
+        var page=dev.toka.i18n.Pager.of(lines,6,dev.toka.i18n.Pager.parse(requested,1));
+        page.lines().forEach(sender::sendMessage);
+        sender.sendMessage(messages.text("entry.page",page.page(),page.pages()));
     }
     boolean glowEnabled(){return getConfig().getBoolean("signs.glow",true);}
     void applyGlow(cn.nukkit.blockentity.BlockEntitySign sign){sign.setGlowing(glowEnabled());sign.spawnToAll();}

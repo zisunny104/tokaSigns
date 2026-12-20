@@ -154,3 +154,5 @@ Copyright © zisunny104 與貢獻者。
 `/sign admin` 開啟管理視窗，需具備對應管理權限。
 原本由 `/sign menu` 開啟的管理視窗改由 `/sign admin` 開啟。
 後台使用文字指令；視窗需在遊戲內開啟。
+
+`/sign help [頁碼]` 每頁最多六項，依原有權限顯示說明。

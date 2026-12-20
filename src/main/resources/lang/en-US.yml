@@ -238,3 +238,4 @@ entry:
   playerOnly: 'This command is only available in game.'
   menu: '/sign menu Open player menu'
   admin: '/sign admin Open administration'
+  page: 'Page ${0}/${1} · /sign help <page>'

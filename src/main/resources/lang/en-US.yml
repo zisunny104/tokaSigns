@@ -153,7 +153,8 @@ ui:
       item: "Item management"
       status: "Server status"
       scroll: "Scrolling text"
-      cart: "Train"
+      cart: "Minecart"
+      household: "Household desk"
   boards:
     title: "Scrolling boards"
     intro: "Placeholders: {broadcast}, {tps}, {load}, {online}, {uptime} and so on"

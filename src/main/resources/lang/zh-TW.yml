@@ -205,6 +205,7 @@ ui:
       status: "伺服器狀態"
       scroll: "跑馬燈"
       cart: "礦車"
+      household: "戶政櫃台"
   boards:
     title: "跑馬燈看板"
     intro: "代號：{broadcast}、{tps}、{load}、{online}、{uptime} 等"

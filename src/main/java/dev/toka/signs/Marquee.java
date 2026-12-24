@@ -84,6 +84,12 @@ final class Marquee {
         return out;
     }
 
+    /** A line of one sign: left as it is when it fits, scrolling when it is too long. */
+    static String fit(String text, long step) {
+        boolean fits = parse(text).stream().mapToInt(Glyph::width).sum() <= SIGN_PIXELS;
+        return fits ? text : line(text, 1, step)[0];
+    }
+
     private static List<Glyph> parse(String text) {
         List<Glyph> glyphs = new ArrayList<>();
         String format = "";

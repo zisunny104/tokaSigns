@@ -27,4 +27,10 @@ public class MarqueeTest {
         assertNotEquals(first[0], later[0]);
         assertEquals("", Marquee.line("", 3, 7)[1].trim());
     }
+
+    @org.junit.Test public void onlyLongLinesOfOneSignScroll() {
+        assertEquals("§e3/20", Marquee.fit("§e3/20", 5));
+        String name = "A very long server name indeed";
+        assertNotEquals(Marquee.fit(name, 0), Marquee.fit(name, 1));
+    }
 }

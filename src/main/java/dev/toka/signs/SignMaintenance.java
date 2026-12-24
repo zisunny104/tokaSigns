@@ -57,7 +57,7 @@ final class SignMaintenance {
             out.add("expectedText",GSON.toJsonTree(created));
             if(validText(refreshed))out.add("expectedRefreshText",GSON.toJsonTree(refreshed));
             // A sign whose lines are rewritten all the time by what it shows (the status sign) never equals one moment's text: only its glow is compared.
-            boolean live=!refresh&&(r.type().equals(Marquee.TYPE)||r.type().equals("status"));
+            boolean live=!refresh&&main.live(r.type());
             boolean textMatches=live||Arrays.equals(before,expected)||(!refresh&&validText(refreshed)&&Arrays.equals(before,refreshed)),glowMatches=beforeGlowing==expectedGlowing;
             // Maintenance is also an explicit client resynchronization request. A matching server-side
             // state does not establish that the client received the latest text/glow packet.

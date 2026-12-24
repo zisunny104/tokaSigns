@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.tpr` |
 | 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.tpp` |
-| 跨伺服器傳送 | tokaPortal | `tps`／目的地 ID | `tokaSigns.type.tps` |
+| 跨伺服器傳送 | tokaPortal | `tps`／位址或目的地 ID；第 3 行埠號 | `tokaSigns.type.tps` |
 | 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.tpl` |
 | 呼叫礦車 | tokaTrain | `cart`／節數；第 3 行開往方向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.cart` |
 | 列車設施 | tokaTrain | `train`／功能，目前有 `道岔`（`switch`）；其餘各行見 tokaTrain | `tokaSigns.type.train` |
@@ -107,6 +107,7 @@
 | `registerType` / `unregisterType` | 插件、類型、顯示名稱、教學文字、別名陣列 | 新增告示牌類型 |
 | `registerDefinition` / `unregisterDefinition` | 類型、`Definition` | 提供牌面四行；回傳 null 表示目前無法顯示，拒絕建立 |
 | `registerAction` / `unregisterAction` | 類型、`Action` | 功能牌被點擊時的動作 |
+| `registerLive` | 類型 | 牌面會自己變動：有人在附近時定期重新向 `Definition` 取牌面（玩家參數為 null），太長的行自動跑馬 |
 | `registerCodeLines` / `unregisterCodeLines` | 類型、行數 0–3 | 代碼使用第 2 行起的幾行（以逗號合成），0 表示不填代碼，預設 1 |
 | `registerPolicy` / `unregisterPolicy` | 擁有者名稱、`Policy` | 提供保護判斷（允許、拒絕、尚未就緒） |
 

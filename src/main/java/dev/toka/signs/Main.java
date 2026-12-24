@@ -27,6 +27,7 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     private String policyOwner;
     private final Map<String,Action> actions=new HashMap<>();
     private final Map<String,Definition> definitions=new HashMap<>();
+    private final Set<String> live=new HashSet<>();
     private final Map<String,Integer> codeLines=new HashMap<>();
         private StatusFile statusFile;
 
@@ -178,9 +179,16 @@ public void onEnable(){
     /** How many lines after the first a type reads its code from, 0 to 3; 1 unless set. They are joined with commas into the code. */
     public static void registerCodeLines(String type,int lines){if(lines<0||lines>3)throw new IllegalArgumentException("lines");service().codeLines.put(type,lines);}
     public static void unregisterCodeLines(String type){service().codeLines.remove(type);}
+    /** For a type whose face changes by itself: its definition is asked again while someone is near (the player is null then), and long lines scroll. */
+    public static void registerLive(String type){service().live.add(Objects.requireNonNull(type));}
+    boolean live(String type){return type.equals("status")||type.equals(Marquee.TYPE)||live.contains(type);}
+    private String[] fitted(String type,String[] lines){
+        if(lines==null||!live.contains(type))return lines;
+        return java.util.Arrays.stream(lines).map(line->Marquee.fit(line,marqueeStep)).toArray(String[]::new);
+    }
     int codeLines(String type){return codeLines.getOrDefault(type,1);}
     public static void registerDefinition(String type,Definition definition){if(service().definitions.putIfAbsent(type,Objects.requireNonNull(definition))!=null)throw new IllegalStateException("Definition already registered");service().queueCommandRefresh();}
-    public static void unregisterDefinition(String type){service().definitions.remove(type);service().queueCommandRefresh();}
+    public static void unregisterDefinition(String type){service().live.remove(type);service().definitions.remove(type);service().queueCommandRefresh();}
     // API: other plugins, see README
     /**
      * Adds a sign type: the word written on the first line (2 to 16 of a-z, 0-9 and _, a letter first), its name, the text of
@@ -199,7 +207,7 @@ public void onEnable(){
         for(var kind:main.kinds.owned(owner))if(kind.type().equals(keyword))main.drop(kind);
     }
     private void drop(SignKinds.Kind kind){
-        kinds.remove(kind);actions.remove(kind.type());definitions.remove(kind.type());codeLines.remove(kind.type());
+        kinds.remove(kind);actions.remove(kind.type());definitions.remove(kind.type());codeLines.remove(kind.type());live.remove(kind.type());
         getServer().getPluginManager().removePermission("tokaSigns.type."+kind.type());
         queueCommandRefresh();
     }
@@ -210,8 +218,8 @@ public void onEnable(){
         try{return policy==null||policy.authorize(p,sign,operation)==Decision.ALLOW;}
         catch(Exception|LinkageError error){getLogger().warning(tr("log.policyFailed",error.getClass().getSimpleName()));return false;}
     }
-    String[] prepare(Player p,SignRegistry.SignRecord r,String[] lines){var d=definitions.get(r.type());return d==null?null:d.prepare(p,r,lines);}
-    String[] prepareRefresh(Player p,SignRegistry.SignRecord r,String[] lines){var d=definitions.get(r.type());return d==null?null:d.prepareRefresh(p,r,lines);}
+    String[] prepare(Player p,SignRegistry.SignRecord r,String[] lines){var d=definitions.get(r.type());return d==null?null:fitted(r.type(),d.prepare(p,r,lines));}
+    String[] prepareRefresh(Player p,SignRegistry.SignRecord r,String[] lines){var d=definitions.get(r.type());return d==null?null:fitted(r.type(),d.prepareRefresh(p,r,lines));}
     /** What the face of this sign should read now, or null when the sign has nothing to show. For plugins that check a sign before acting on it. */
     public static String[] currentText(Player player,SignRegistry.SignRecord sign){
         return service().prepareRefresh(player,sign,new String[]{"",sign.code()==null?"":sign.code(),"",""});
@@ -329,12 +337,13 @@ public void onEnable(){
         // Taken once a step: every sign of a board shares them.
         var all=registry.records();var texts=new java.util.HashMap<String,java.util.List<String>>();
         for(var it=registry.maintenanceIterator();it.hasNext();){
-            var r=it.next();if(!r.type().equals(Marquee.TYPE))continue;
+            var r=it.next();boolean board=r.type().equals(Marquee.TYPE);
+            if(!board&&!live.contains(r.type()))continue;
             var world=getServer().getLevelByName(r.world());
             if(world==null||!world.isChunkLoaded(r.x()>>4,r.z()>>4)||world.getChunkPlayers(r.x()>>4,r.z()>>4).isEmpty())continue;
             var entity=world.getBlockEntity(new cn.nukkit.math.Vector3(r.x(),r.y(),r.z()));
             if(!(entity instanceof cn.nukkit.blockentity.BlockEntitySign sign))continue;
-            try{var lines=marqueeLines(r,all,texts);if(lines!=null&&!java.util.Arrays.equals(lines,sign.getText()))applySignText(sign,lines);}
+            try{var lines=board?marqueeLines(r,all,texts):prepareRefresh(null,r,new String[]{"",r.code()==null?"":r.code(),"",""});if(lines!=null&&!java.util.Arrays.equals(lines,sign.getText()))applySignText(sign,lines);}
             catch(RuntimeException error){if(warned.first("marquee:"+r.id()))getLogger().warning(messages.text("log.statusUpdateFailed",r.id()));}
         }
     }

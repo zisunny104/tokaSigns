@@ -32,6 +32,7 @@
 | 購買商品 | tokaShop | `buy`（或 `b`）／商品代碼 | `tokaSigns.type.buy` |
 | 回收商品 | tokaShop | `sell`（或 `s`）／商品代碼 | `tokaSigns.type.sell` |
 | 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.item` |
+| 戶政櫃台 | tokaRegions | `household`／留空 | `tokaSigns.type.household` |
 | 跑馬燈顯示廣播 | tokaDisplay | 看板內容寫 `{broadcast}` | 同跑馬燈 |
 | 無法使用時的頂部提示 | tokaDisplay | 未安裝時改用聊天室 | 無 |
 | 城市通入口 | tokaProfiles | 城市通的「告示牌」 | `tokaSigns.guide` |
@@ -123,7 +124,7 @@ Main.registerAction("buy", (player, sign) -> true);
 
 ### 舊登記資料
 
-0.6.0 起登記資料以文字代號記錄類型。第一次啟動時自動轉換一次，原本的登記與 `types.yml` 保留在 `plugins/tokaSigns/before-conversion/`；舊電梯牌（類型 54）的登記會移除。
+以數字記錄類型的舊登記資料，啟動時會自動轉換成文字代號一次，原本的登記與 `types.yml` 保留在 `plugins/tokaSigns/before-conversion/`；舊電梯牌（類型 54）的登記會移除。
 
 ## 疑難排解
 

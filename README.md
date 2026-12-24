@@ -25,6 +25,7 @@
 | --- | --- | --- | --- |
 | 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.tpr` |
 | 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.tpp` |
+| 跨伺服器傳送 | tokaPortal | `tps`／目的地 ID | `tokaSigns.type.tps` |
 | 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.tpl` |
 | 呼叫礦車 | tokaTrain | `cart`／節數；第 3 行開往方向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.cart` |
 | 列車設施 | tokaTrain | `train`／功能，目前有 `道岔`（`switch`）；其餘各行見 tokaTrain | `tokaSigns.type.train` |

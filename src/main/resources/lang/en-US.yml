@@ -118,7 +118,7 @@ ui:
       body: "/sign edit: tap a sign to change its four lines, or the code of a function sign.\n/sign copy: tap a plain sign to copy its text.\n/sign paste: tap a plain sign to paste.\n/sign cancel: cancel."
     create:
       label: "Creating function signs"
-      body: "Either use /sign set, pick a type, enter the code and tap a sign,\nor write the type on line 1 and the code on line 2, leaving lines 3 and 4 blank."
+      body: "Either use /sign set, pick a type, enter the code and tap a sign,\nor write the type on line 1 and the code on line 2, leaving lines 3 and 4 blank unless the guide of the type says otherwise.\nEach type has its own guide page."
       types: "Types you may create: ${0}"
     marquee:
       label: "Scrolling signs"
@@ -128,7 +128,7 @@ ui:
       body: "/sign admin: function signs by distance; search by type, world or keyword, visit, change the code or redraw. It removes nothing."
     maintain:
       label: "Checking and repairing"
-      body: "/sign check <ID|all>: read only.\n/sign refresh <ID|all>: rewrite the faces.\n/sign repair <category|all>: check and repair.\n/sign jobs: progress.\n--force also loads unloaded chunks."
+      body: "/sign check <ID|all>: read only.\n/sign refresh <ID|all>: rewrite the faces.\n/sign repair <category|all>: check and repair; the category is the word on line 1 (status, buy, cart ...).\n/sign jobs: progress.\n--force also loads unloaded chunks."
     type:
       status: "Server status"
       scroll: "Scrolling text"

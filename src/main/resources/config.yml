@@ -30,7 +30,7 @@ status-sign:
     - "載入 {load}%"
     - "↑{up}K ↓{down}K"
 
-# 跑馬燈（scroll）。牌子寫法：第一行 scroll、第二行看板名稱。
+# 跑馬燈（scroll）；interval-ticks 也決定其他會自己更新的牌面（如 tps）多久重畫一次。牌子寫法：第一行 scroll、第二行看板名稱。
 # 同一高度、同一朝向、左右相鄰且看板名稱相同的牌子會接成一面長看板（最多 16 塊）。
 # 每一行放得下就置中不動，放不下才捲動。
 # 看板內容用 /sign boards 在遊戲內維護，存在 boards.yml（手改後用 /sign reload 套用）。

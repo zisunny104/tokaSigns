@@ -169,7 +169,7 @@ ui:
       body: "/sign edit：點告示牌後修改四行文字；功能牌改代碼。\n/sign copy：點一般告示牌複製文字。\n/sign paste：點一般告示牌貼上。\n/sign cancel：取消操作。"
     create:
       label: "建立功能牌"
-      body: "方法一：/sign set，在視窗選類型、填代碼，再點告示牌。\n方法二：直接在告示牌第一行寫類型、第二行寫代碼，第三、四行留空。"
+      body: "方法一：/sign set，在視窗選類型、填代碼，再點告示牌。\n方法二：直接在告示牌第一行寫類型、第二行寫代碼；第三、四行除非該類型的教學另有說明，否則留空。\n各類型的寫法在它自己的教學頁。"
       types: "您可以建立的類型：${0}"
     marquee:
       label: "跑馬燈"
@@ -179,7 +179,7 @@ ui:
       body: "/sign admin：依距離列出功能牌，可依類型、世界、關鍵字搜尋，傳送過去、改代碼或重繪。管理視窗不會刪除告示牌。"
     maintain:
       label: "檢查與修復"
-      body: "/sign check <ID|all>：只檢查不修改。\n/sign refresh <ID|all>：依登記重寫牌面。\n/sign repair <類別|all>：檢查並修復。\n/sign jobs：查看進度。\n加上 --force 會載入未載入的區塊。"
+      body: "/sign check <ID|all>：只檢查不修改。\n/sign refresh <ID|all>：依登記重寫牌面。\n/sign repair <類別|all>：檢查並修復；類別是牌子第一行的字（如 status、buy、cart）。\n/sign jobs：查看進度。\n加上 --force 會載入未載入的區塊。"
     type:
       status: "伺服器狀態"
       scroll: "跑馬燈"

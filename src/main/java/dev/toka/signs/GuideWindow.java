@@ -43,6 +43,8 @@ final class GuideWindow {
             add(window, actions, t("ui.guide." + section + ".label"), () -> page(player, section));
         // Anyone may ride, so the page shows to everyone while tokaTrain provides the sign.
         if (main.hasDefinition(51)) add(window, actions, t("ui.guide.cart.label"), () -> page(player, "cart"));
+        for (var kind : main.kinds().all())
+            if (main.hasDefinition(kind.type())) add(window, actions, kind.name(), () -> show(player, kind.name(), kind.guide()));
         if (Main.permits(player, "manage")) add(window, actions, t("ui.guide.openManage"), () -> windows.list(player, ManageWindow.Filter.ALL, 0));
         if (Main.permits(player, "boards")) add(window, actions, t("ui.boards.title"), () -> windows.boardWindow.list(player));
         add(window, actions, t("ui.manage.close"), () -> {});
@@ -58,11 +60,19 @@ final class GuideWindow {
 
     private void status(Player player) {
         var ready = SignTypeSelector.NAMES.keySet().stream()
-                .map(type -> t(main.hasDefinition(type) ? "ui.guide.ready" : "ui.guide.notReady", t("ui.guide.type." + SignTypeSelector.NAMES.get(type))))
+                .map(type -> t(main.hasDefinition(type) ? "ui.guide.ready" : "ui.guide.notReady", title(type)))
                 .collect(Collectors.joining("\n"));
         String body = t("ui.guide.statusBody", Main.getRegistry().records().size(), ready);
         if (Main.permits(player, "status")) body += "\n\n" + main.statusReport();
         show(player, t("ui.guide.status"), body);
+    }
+
+    private String title(int type) {
+        var kind = main.kinds().get(type);
+        if (kind != null) return kind.name();
+        String word = SignTypeSelector.NAMES.get(type);
+        // Added by a plugin that is not there now: only its word is known.
+        return SignTypeSelector.added(word) != null ? word : t("ui.guide.type." + word);
     }
 
     private void show(Player player, String title, String body) {

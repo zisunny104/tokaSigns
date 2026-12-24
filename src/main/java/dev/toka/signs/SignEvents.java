@@ -21,6 +21,8 @@ public final class SignEvents implements Listener {
     private record SetWindow(cn.nukkit.form.window.FormWindowCustom form,List<Integer> types){}
     private static final Map<UUID,SetWindow> setWindows=new HashMap<>();
     private static final Map<String,Integer> TYPES=Map.ofEntries(Map.entry("tpr",10),Map.entry("tpp",11),Map.entry("tpl",12),Map.entry("tps",13),Map.entry("pay",21),Map.entry("b",31),Map.entry("s",32),Map.entry("item",33),Map.entry("status",41),Map.entry("scroll",42),Map.entry("cart",51),Map.entry("household",61));
+    /** The type a sign with this first line becomes, or null for a plain sign. */
+    private static Integer typeOf(String word){Integer type=TYPES.get(word.toLowerCase(Locale.ROOT));return type!=null?type:SignTypeSelector.added(word);}
     private static final UseNotice notice=new UseNotice(2000);
     private void notifyFailed(Player p){
         int seconds=Math.max(1,Math.min(60,main.getConfig().getInt("messages.use-failed-seconds",5)));
@@ -44,7 +46,7 @@ public final class SignEvents implements Listener {
         if(p.showFormWindow(form)<0)return;setWindows.put(p.getUniqueId(),new SetWindow(form,types));
     }
     static void setDefinitionMode(Player p,String type,String code){
-        Integer n=TYPES.get(type.toLowerCase(Locale.ROOT));if(type.equalsIgnoreCase("buy"))n=31;if(type.equalsIgnoreCase("sell"))n=32;
+        Integer n=typeOf(type);if(type.equalsIgnoreCase("buy"))n=31;if(type.equalsIgnoreCase("sell"))n=32;
         if(n==null)try{n=Integer.parseInt(type);}catch(NumberFormatException ignored){}
         if(n==null||n<=0||code.isBlank()||code.length()>8192){p.sendMessage(Main.tr("err.usage",Main.tr("cmd.sign.usageSetShort")));return;}
         if(!mainInstanceCanDefine(p,n)){p.sendMessage(Main.tr("err.typeNotAuthorized"));return;}
@@ -125,7 +127,7 @@ public final class SignEvents implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void change(SignChangeEvent event){
         if(prepared.contains(event)||!main.ownsEvents())return;
-        var old=record(event.getBlock());Integer type=TYPES.get(event.getLine(0).toLowerCase(Locale.ROOT));
+        var old=record(event.getBlock());Integer type=typeOf(event.getLine(0));
         if(old==null&&type==null)return;
         if(old==null){String issue=SignInput.validate(type,event.getLines(),main.codeLines(type));if(issue!=null){event.setCancelled();event.getPlayer().sendMessage(Main.tr(issue));return;}}
         var b=event.getBlock();var r=old==null?new SignRegistry.SignRecord(main.getRegistry().nextId(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,SignInput.code(event.getLines(),main.codeLines(type)),null,-1):old;

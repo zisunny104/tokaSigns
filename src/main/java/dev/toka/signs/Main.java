@@ -22,6 +22,8 @@ public final class Main extends PluginBase implements cn.nukkit.event.Listener {
     Boards boards(){return boards;}
     private SignMaintenance maintenance;
     private OrphanCleaner cleaner;
+    private SignKinds kinds;
+    SignKinds kinds(){return kinds;}
     private Messages messages;
     private Policy policy;
     private String policyOwner;
@@ -48,6 +50,7 @@ public void onEnable(){
         try{
             var backend=Backend.valueOf(getConfig().getString("storage.backend","sqlite").toUpperCase(Locale.ROOT));
             registry=new SignRegistry(new StoreConfig(backend,getDataFolder().toPath().resolve("storage").resolve(backend.name().toLowerCase(Locale.ROOT)),1),error->getLogger().warning(messages.text("log.saveFailed",error.getClass().getSimpleName())));
+            kinds=new SignKinds(getDataFolder().toPath().resolve("types.yml"));
             actions.put(41,(p,r)->true);definitions.put(41,(p,r,lines)->statusLines());actions.put(Marquee.TYPE,(p,r)->true);definitions.put(Marquee.TYPE,(p,r,lines)->marqueeLines(r));
             maintenance=new SignMaintenance(this);cleaner=new OrphanCleaner(this);
             getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){public void onRun(int tick){maintenance.tick();cleaner.tick();}},1);
@@ -155,6 +158,7 @@ public void onEnable(){
     @cn.nukkit.event.EventHandler public void onPluginDisabled(cn.nukkit.event.plugin.PluginDisableEvent event){
         String name=event.getPlugin().getName();
         if(name.equals("tokaPortal")||name.equals("tokaLand")||name.equals("tokaRegions"))LandPortalIntegration.close(this);
+        for(var kind:kinds.owned(event.getPlugin()))drop(kind);
     }
     /** Runs on the next tick so the plugin that just enabled has finished its own start. */
     private void reconnectIntegrations(){
@@ -189,6 +193,30 @@ public void onEnable(){
     int codeLines(int type){return codeLines.getOrDefault(type,1);}
     public static void registerDefinition(int type,Definition definition){if(service().definitions.putIfAbsent(type,Objects.requireNonNull(definition))!=null)throw new IllegalStateException("Definition already registered");service().queueCommandRefresh();}
     public static void unregisterDefinition(int type){service().definitions.remove(type);service().queueCommandRefresh();}
+    // API: other plugins, see README
+    /**
+     * Adds a sign kind, written on the first line as the keyword (2 to 16 of a-z, 0-9 and _, a letter first). The type ID
+     * returned stays the same for the keyword for good; register the action, definition and code lines for it as for any
+     * other type. Calling it again from the same plugin changes the texts. Ends by itself when the plugin is disabled.
+     */
+    public static int registerType(cn.nukkit.plugin.Plugin owner,String keyword,String name,String guide){
+        Main main=service();var taken=new HashSet<Integer>();
+        for(var sign:main.registry.records())taken.add(sign.type());
+        int type=main.kinds.add(owner,keyword,name,guide,taken).type();
+        main.getServer().getPluginManager().addPermission(new cn.nukkit.permission.Permission("tokaSigns.type."+type,name,cn.nukkit.permission.Permission.DEFAULT_OP));
+        main.queueCommandRefresh();
+        return type;
+    }
+    /** Takes back a kind with its action, definition and code lines; its signs stay and do nothing. */
+    public static void unregisterType(cn.nukkit.plugin.Plugin owner,String keyword){
+        Main main=service();
+        for(var kind:main.kinds.owned(owner))if(kind.keyword().equals(keyword))main.drop(kind);
+    }
+    private void drop(SignKinds.Kind kind){
+        kinds.remove(kind);actions.remove(kind.type());definitions.remove(kind.type());codeLines.remove(kind.type());
+        getServer().getPluginManager().removePermission("tokaSigns.type."+kind.type());
+        queueCommandRefresh();
+    }
     public static void registerDisplayDataProvider(int type,DisplayDataProvider provider){
         Main main=service();if(!SignTextFormatter.supports(type)||type==33)throw new IllegalArgumentException("No external display data is used for type "+type);
         if(main.displayDataProviders.putIfAbsent(type,Objects.requireNonNull(provider))!=null)throw new IllegalStateException("Display data provider already registered");
@@ -284,7 +312,7 @@ public void onEnable(){
     }
     /** Lines of help.sign look like "tag|text"; the tag decides who sees the line (see lang/zh-TW.yml). */
     private void sendHelp(CommandSender sender,String requested){
-        List<String> lines=new ArrayList<>();
+        List<String> lines=new ArrayList<>();int afterTypes=0;
         var types=new TreeSet<Integer>(definitions.keySet());types.addAll(displayDataProviders.keySet());types.add(33);
         types.removeIf(type->!hasDefinition(type)||!permits(sender,"type."+type));
         for(String line:messages.lines("help.sign",types)){
@@ -296,9 +324,12 @@ public void onEnable(){
             else if(tag.startsWith("type.")){
                 int type;try{type=Integer.parseInt(tag.substring(5));}catch(NumberFormatException e){continue;}
                 show=permits(sender,"set")&&hasDefinition(type)&&permits(sender,tag);
+                afterTypes=lines.size()+(show?1:0);
             }else show=permits(sender,tag);
             if(show)lines.add(line.substring(bar+1));
         }
+        if(kinds!=null&&permits(sender,"set"))for(var kind:kinds.all())
+            if(types.contains(kind.type()))lines.add(afterTypes++,messages.text("help.kind",kind.keyword(),kind.name()));
         if(!lines.isEmpty())sender.sendMessage(lines.removeFirst());
         var page=dev.toka.i18n.Pager.of(lines,6,dev.toka.i18n.Pager.parse(requested,1));
         page.lines().forEach(sender::sendMessage);
@@ -393,7 +424,7 @@ public void onEnable(){
             if(entity instanceof cn.nukkit.blockentity.BlockEntitySign sign)try{applySignText(sign,statusLines());}catch(RuntimeException error){if(warned.first("status:"+r.id()))getLogger().warning(messages.text("log.statusUpdateFailed",r.id()));}
         }
     }
-    public void onDisable(){LandPortalIntegration.close(this);if(maintenance!=null)maintenance.close();instance=null;actions.clear();definitions.clear();displayDataProviders.clear();SignEvents.clear();policy=null;if(registry!=null)try{registry.close();}catch(Exception error){getLogger().warning(messages.text("log.storageCloseFailed"));}}
+    public void onDisable(){LandPortalIntegration.close(this);if(maintenance!=null)maintenance.close();instance=null;actions.clear();definitions.clear();displayDataProviders.clear();SignTypeSelector.forget();SignEvents.clear();policy=null;if(registry!=null)try{registry.close();}catch(Exception error){getLogger().warning(messages.text("log.storageCloseFailed"));}}
 
     /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
     private void registerCommand(String name, String permission, String description, String usage, String... aliases) {

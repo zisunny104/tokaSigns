@@ -94,7 +94,7 @@ final class SignMaintenance {
     private static final Map<Integer,String> WORDS=Map.ofEntries(Map.entry(10,"tpr"),Map.entry(11,"tpp"),Map.entry(12,"tpl"),Map.entry(13,"tps"),Map.entry(21,"pay"),Map.entry(31,"b"),Map.entry(32,"s"),Map.entry(33,"item"),Map.entry(41,"status"),Map.entry(42,"scroll"),Map.entry(51,"cart"),Map.entry(61,"household"));
     /** The layout the sign is written in: the type word, then the code; null for a type that has no such writing. */
     static String[] flashLayout(SignRegistry.SignRecord r){
-        String word=WORDS.get(r.type());
+        String word=WORDS.getOrDefault(r.type(),SignTypeSelector.NAMES.get(r.type()));
         return word==null?null:new String[]{word,r.code()==null?"":r.code(),"",""};
     }
     private void scheduleFlashEnd(cn.nukkit.level.Level world,SignRegistry.SignRecord r,BlockEntitySign sign,String[] lead,String[] expected,boolean glowing){

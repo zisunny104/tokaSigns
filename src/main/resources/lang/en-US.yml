@@ -46,6 +46,7 @@ help:
     - "type.61|§6[ §fhousehold §6] §7- §bHousehold desk: ask to change the household (needs tokaRegions)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
+  kind: "§6[ §f${0} §6] §7- §b${1} (how to write it: /sign menu)"
 bcmd:
   none: "No boards."
   line: "§e${0} §7hours ${1}, ${2} lines"
@@ -102,7 +103,8 @@ err:
     jobRunning: "§cA maintenance job is already running (§e/sign jobs§c)"
     signNotFound: "§cSign ID not found"
     badId: "§cThe ID must be a non-negative integer."
-    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, cart, household, a type ID or all."
+    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, cart, household${0}, a type ID or all."
+    badTypeMore: ", ${0}"
   input:
     fourLines: "§7[Sign]§r §cFour lines of text are needed."
     badFormat: "§7[Sign]§r §cThe text is malformed or too long."

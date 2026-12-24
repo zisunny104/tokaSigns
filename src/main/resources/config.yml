@@ -20,7 +20,7 @@ messages:
   # 告示牌無法使用時，頂部訊息區（tokaDisplay）提示的停留秒數，可填 1 到 60 的整數。未安裝 tokaDisplay 時改用聊天室提示。
   use-failed-seconds: 5
 
-# 狀態牌（type 41）的四行內容，/sign reload 後套用。清空（[]）則使用語系檔的預設。
+# 狀態牌（status）的四行內容，/sign reload 後套用。清空（[]）則使用語系檔的預設。
 # 可用代號：{tps}、{load}（tick 使用率 %）、{up}、{down}（每秒 KB，需支援流量統計的核心）、
 # {online}、{max}（線上人數與上限）、{ping}（平均延遲 ms）、{memory}、{memory-max}（MB）、{uptime}（時:分）
 status-sign:
@@ -30,7 +30,7 @@ status-sign:
     - "載入 {load}%"
     - "↑{up}K ↓{down}K"
 
-# 跑馬燈（type 42）。牌子寫法：第一行 scroll、第二行看板名稱。
+# 跑馬燈（scroll）。牌子寫法：第一行 scroll、第二行看板名稱。
 # 同一高度、同一朝向、左右相鄰且看板名稱相同的牌子會接成一面長看板（最多 16 塊）。
 # 每一行放得下就置中不動，放不下才捲動。
 # 看板內容用 /sign boards 在遊戲內維護，存在 boards.yml（手改後用 /sign reload 套用）。
@@ -47,8 +47,6 @@ signs:
 # 維護工作（/sign check、/sign refresh、/sign repair）每個 tick 的處理量。
 # 實際數量會依 TPS、tick 使用率與近期耗時自動調整；下列數值是上限，不是固定每 tick 筆數。
 maintenance:
-  # 內容會一直自己變動的牌子類型（例如 status 狀態牌，編號 41）：維護檢查只比對發光，不比對牌面文字，避免每輪都被當成「受損」而重複修復。
-  live-types: [41]
   # 修復提示效果（自動修復與 /sign refresh、/sign repair 都適用）：牌面文字真的要改變時，先短暫顯示輸入時的寫法（第一行類型字、第二行代碼），再換成正式排版，看得出哪一個被修了。
   fix-flash:
     # 修復時是否先閃一下輸入排版，可填 true 或 false，預設 true

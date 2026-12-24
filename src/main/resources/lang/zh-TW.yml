@@ -9,14 +9,14 @@
 #   §b 一般文字 §a 數字／名稱／值（寫成 §a${0}§b） §e 警告／指令 §c 錯誤與拒絕
 #   §7 用法與補充說明 §6 標題 §r 重設樣式
 #   後台 log 不加方括號標籤；玩家訊息固定使用前綴「§7[告示]§r 」。
-# 穩定的 code（工作狀態 DONE／CANCELLED、檢查結果 MATCH／TEXT_DIFFERS…、類型 ID）不翻譯，
+# 穩定的 code（工作狀態 DONE／CANCELLED、檢查結果 MATCH／TEXT_DIFFERS…）不翻譯，
 # 因為它們也會出現在 JSON 報告與 API 回傳中。
 
 # ───────────────────────── 指令說明與用法（cmd） ─────────────────────────
 cmd:
   sign:
     # /sign set 的用法
-    usageSet: "/sign set <類型名稱或正整數ID> <單一代碼>（狀態牌填 -）"
+    usageSet: "/sign set <類型> <單一代碼>（狀態牌填 -）"
     # /sign set 在 SignEvents 內的簡短用法（沿用原文字）
     usageSetShort: "/sign set buy|sell|type 商品代碼"
     # /sign inspect 的用法
@@ -33,8 +33,8 @@ cmd:
 #   *            任何人都顯示
 #   <操作>       需要 tokaSigns.<操作> 權限（admin 視為全有）
 #   p:<操作>     同上，但只對遊戲內玩家顯示
-#   type.<ID>    需要 set 權限、tokaSigns.type.<ID> 權限，且該類型的 provider 已就緒
-# ${0}＝目前有設定權限且 provider 已就緒的類型 ID 清單，例如 [10, 11, 41]
+#   type.<類型>  需要 set 權限、tokaSigns.type.<類型> 權限，且該類型的 provider 已就緒
+# ${0}＝目前有設定權限且 provider 已就緒的類型清單，例如 [buy, status]
 help:
   sign:
     - "*|§6=== §f§ltokaSigns 說明§r §6=== §7（別名 /signs；<必填>、[選填]）"
@@ -55,23 +55,13 @@ help:
     - "p:copy|§e/sign copy §7- §b點選一般牌複製文字"
     - "p:paste|§e/sign paste §7- §b點選一般牌貼上文字"
     - "p:cancel|§e/sign cancel §7- §b取消操作，保留剪貼簿"
-    - "p:set|§e/sign set <類型名稱或正整數ID> <單一代碼> §7- §b點選設定功能；代碼不可含空白，狀態牌填 -"
+    - "p:set|§e/sign set <類型> <單一代碼> §7- §b點選設定功能；代碼不可含空白，狀態牌填 -"
     - "p:set|§e/sign set §7- §b開啟視窗，選類型並填代碼"
-    - "p:set|§7目前有設定權限且 provider 已就緒的類型：§a${0}§7（可直接填數字ID）"
+    - "p:set|§7目前有設定權限且 provider 已就緒的類型：§a${0}§7"
     - "set|§6§l直接填寫告示牌 §6[ §f第1行 | 第2行 | 第3行 | 第4行§6 ]"
     - "set|§7<參數> 必填，[參數] 選填。外框、標記及 | 不用輸入，「留空」不填字"
-    - "type.10|§6[ §ftpr | <區域代碼> | 留空 | 留空§6 ] §7- §b區域傳送"
-    - "type.11|§6[ §ftpp | <傳送點名稱> | 留空 | 留空§6 ] §7- §b公共傳送點"
-    - "type.12|§6[ §ftpl | <領地UUID> | 留空 | 留空§6 ] §7- §b領地傳送（使用 /land list 查 ID）"
-    - "type.13|§6[ §ftps | <代碼> | 留空 | 留空§6 ] §7- §b傳送牌（需功能插件提供）"
-    - "type.21|§6[ §fpay | <代碼> | 留空 | 留空§6 ] §7- §b付費牌（需功能插件提供）"
-    - "type.31|§6[ §fb | <商品代碼> | 留空 | 留空§6 ] §7- §b購買商品"
-    - "type.32|§6[ §fs | <商品代碼> | 留空 | 留空§6 ] §7- §b回收商品"
-    - "type.33|§6[ §fitem | 留空 | 留空 | 留空§6 ] §7- §b物品管理入口"
-    - "type.41|§6[ §fstatus | 留空 | 留空 | 留空§6 ] §7- §b伺服器狀態"
-    - "type.42|§6[ §fscroll | <看板名稱> | 留空 | 留空§6 ] §7- §b跑馬燈（內容用 /sign boards 維護，左右相鄰會接成一面）"
-    - "type.51|§6[ §fcart | <節數> | 開往 | 路線§6 ] §7- §b呼叫礦車（需 tokaTrain）"
-    - "type.61|§6[ §fhousehold §6] §7- §b戶政櫃台，申請更改戶籍（需 tokaRegions）"
+    - "type.status|§6[ §fstatus | 留空 | 留空 | 留空§6 ] §7- §b伺服器狀態"
+    - "type.scroll|§6[ §fscroll | <看板名稱> | 留空 | 留空§6 ] §7- §b跑馬燈（內容用 /sign boards 維護，左右相鄰會接成一面）"
     - "break|§e破壞功能牌 §7- §b需要 tokaSigns.break 權限"
     - "*|§7顯示指令權限不代表任何位置都可修改；仍檢查保護服務、功能 provider 與接管狀態"
   # 其他插件註冊的類型，接在上面各類型之後；${0}＝第一行的關鍵字、${1}＝顯示名稱
@@ -150,7 +140,7 @@ err:
     jobRunning: "§c已有維護工作執行中（§e/sign jobs§c）"
     signNotFound: "§c找不到告示牌 ID"
     badId: "§cID 必須為非負整數。"
-    badType: "§c類別請填 tpr、tpp、tpl、tps、pay、buy、sell、item、status、scroll、cart、household${0}、類型 ID 或 all。"
+    badType: "§c類別請填 status、scroll${0} 或 all。"
     # 接在 badType 內建類別後面，其他插件註冊的類別各一次；${0}＝類別關鍵字
     badTypeMore: "、${0}"
   # 直接填寫四行時的檢查結果（SignInput 回傳這些 key）
@@ -181,9 +171,6 @@ ui:
       label: "建立功能牌"
       body: "方法一：/sign set，在視窗選類型、填代碼，再點告示牌。\n方法二：直接在告示牌第一行寫類型、第二行寫代碼，第三、四行留空。"
       types: "您可以建立的類型：${0}"
-    cart:
-      label: "礦車"
-      body: "點礦車牌呼叫列車，上車時扣車資，潛行下車。\n建立：第一行寫 cart，第二行寫節數，例如 3。\n第三行可寫開往方向（N、S、E、W），第四行可寫錄好的路線名稱，都可留空。\n停靠在最近的鐵軌；要指定位置，站在鐵軌上輸入 /cart bind 再點告示牌。"
     marquee:
       label: "跑馬燈"
       body: "牌子第一行寫 scroll，第二行寫看板名稱。\n同一高度、同一朝向、左右相鄰且同名的牌子會接成一面長看板。\n看板內容用 /sign boards 維護，可設定每天的顯示時段。\n{broadcast} 會帶入伺服器廣播（需 tokaDisplay）。"
@@ -194,18 +181,8 @@ ui:
       label: "檢查與修復"
       body: "/sign check <ID|all>：只檢查不修改。\n/sign refresh <ID|all>：依登記重寫牌面。\n/sign repair <類別|all>：檢查並修復。\n/sign jobs：查看進度。\n加上 --force 會載入未載入的區塊。"
     type:
-      tpr: "區域傳送"
-      tpp: "公共傳送點"
-      tpl: "領地傳送"
-      tps: "傳送牌"
-      pay: "付費牌"
-      buy: "購買商品"
-      sell: "回收商品"
-      item: "物品管理"
       status: "伺服器狀態"
       scroll: "跑馬燈"
-      cart: "礦車"
-      household: "戶政櫃台"
   boards:
     title: "跑馬燈看板"
     intro: "代號：{broadcast}、{tps}、{load}、{online}、{uptime} 等"
@@ -247,7 +224,7 @@ ui:
     type: "類型"
     code: "代碼"
     codeHint: "不可含空白，狀態牌填 -"
-  # 狀態牌（type 41）牌面四行；牌面有自己的樣式，不套用訊息色碼慣例
+  # 狀態牌（status）牌面四行；牌面有自己的樣式，不套用訊息色碼慣例
   statusSign:
     title: "§r§a⦋狀態⦌§r"
     # ${0}＝TPS（一位小數）
@@ -259,11 +236,10 @@ ui:
 
 # ───────────────────────── 後台文字（log） ─────────────────────────
 log:
+  converted: "§e告示牌登記已轉成文字類型，共 ${0} 個；舊資料在 before-conversion/。"
   broadcastUnavailable: "§e讀不到 tokaDisplay 的廣播：§a${0}"
   noCommand: "§e找不到 §a/sign§e 指令，無法設定候選"
-  landConnected: "§b已連接 §atokaLand§b 與 §atokaPortal§b，tpl 與傳送牌可用"
   # ${0}＝例外類別名稱
-  landUnavailable: "§etokaLand／tokaPortal 不可用，tpl 牌暫停：§a${0}"
   # 啟動完成；${0}＝載入的告示牌數
   loaded: "§b載入告示牌共 §a${0} §b個"
   storageFailed: "§c告示牌儲存無法載入"
@@ -314,7 +290,6 @@ registration:
 entry:
   description: '告示牌互動、編輯、狀態顯示與維護。'
   help: '/sign help 查看指令說明'
-  playerOnly: '只能在遊戲內使用。'
   menu: '/sign menu 開啟一般視窗'
   admin: '/sign admin 開啟管理視窗'
   page: '第 ${0}/${1} 頁 · /sign help <頁碼>'

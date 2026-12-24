@@ -11,8 +11,8 @@
 | 教學與功能狀態 | `/sign menu`：各功能是否可用、用法教學 | `tokaSigns.guide`，所有人 |
 | 編輯牌面 | `/sign edit` 後點告示牌：一般牌改四行，功能牌改代碼 | `tokaSigns.edit` |
 | 複製貼上 | `/sign copy`、`/sign paste` 後點告示牌 | `tokaSigns.copy`、`tokaSigns.paste` |
-| 狀態牌 | 第一行寫 `status`；內容由 `status-sign.lines` 決定 | `tokaSigns.type.41` |
-| 跑馬燈 | 第一行 `scroll`、第二行看板名稱；`/sign boards` 維護內容與顯示時段 | `tokaSigns.type.42`、`tokaSigns.boards` |
+| 狀態牌 | 第一行寫 `status`；內容由 `status-sign.lines` 決定 | `tokaSigns.type.status` |
+| 跑馬燈 | 第一行 `scroll`、第二行看板名稱；`/sign boards` 維護內容與顯示時段 | `tokaSigns.type.scroll`、`tokaSigns.boards` |
 | 管理視窗 | `/sign admin`：列表、搜尋、傳送、改代碼、重繪（不刪除） | `tokaSigns.manage` |
 | 檢查與修復 | `/sign check`、`refresh`、`repair` | 見指令表 |
 | 自動清理與修復 | 背景執行 | 設定 `maintenance.auto-clean.*` |
@@ -21,22 +21,22 @@
 
 ## 擴充功能（需搭配其他插件）
 
-| 功能 | 需要 | 牌面寫法（第 1 行／第 2 行） | 類型與權限 |
+| 功能 | 需要 | 牌面寫法（第 1 行／第 2 行） | 權限 |
 | --- | --- | --- | --- |
-| 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.10` |
-| 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.11` |
-| 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.12` |
-| 呼叫礦車 | tokaTrain | `cart`／節數；第 3 行開往方向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.51` |
-| 列車設施 | tokaTrain | `train`／功能，目前有 `道岔`（`switch`）；其餘各行見 tokaTrain | `tokaSigns.type.<ID>`，ID 見 `types.yml` |
-| 購買商品 | tokaShop | `b`／商品代碼 | `tokaSigns.type.31` |
-| 回收商品 | tokaShop | `s`／商品代碼 | `tokaSigns.type.32` |
-| 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.33` |
+| 區域傳送 | tokaPortal | `tpr`／區域代碼 | `tokaSigns.type.tpr` |
+| 公共傳送點 | tokaPortal | `tpp`／傳送點名稱 | `tokaSigns.type.tpp` |
+| 領地傳送 | tokaLand、tokaPortal | `tpl`／領地 UUID | `tokaSigns.type.tpl` |
+| 呼叫礦車 | tokaTrain | `cart`／節數；第 3 行開往方向（N、S、E、W）、第 4 行路線，都可留空 | `tokaSigns.type.cart` |
+| 列車設施 | tokaTrain | `train`／功能，目前有 `道岔`（`switch`）；其餘各行見 tokaTrain | `tokaSigns.type.train` |
+| 購買商品 | tokaShop | `buy`（或 `b`）／商品代碼 | `tokaSigns.type.buy` |
+| 回收商品 | tokaShop | `sell`（或 `s`）／商品代碼 | `tokaSigns.type.sell` |
+| 物品管理 | tokaShop | `item`／留空 | `tokaSigns.type.item` |
 | 跑馬燈顯示廣播 | tokaDisplay | 看板內容寫 `{broadcast}` | 同跑馬燈 |
 | 無法使用時的頂部提示 | tokaDisplay | 未安裝時改用聊天室 | 無 |
 | 城市通入口 | tokaProfiles | 城市通的「告示牌」 | `tokaSigns.guide` |
 | 狀態牌的流量數值 | 支援流量統計的伺服器核心 | `{up}`、`{down}`；其他核心顯示 0 | 同狀態牌 |
 
-第 3、4 行除了類型自己註冊使用的以外要留空；目前 `cart` 與 `train` 使用。`tps`（類型 13）與 `pay`（類型 21）保留給其他功能插件，目前沒有插件提供。`/sign menu` 的「功能狀態」會列出哪些類型可用。
+第 3、4 行除了類型自己註冊使用的以外要留空；目前 `cart` 與 `train` 使用。擴充類型由提供它的插件註冊，牌面格式也由該插件決定；該插件沒啟用時，已放置的牌子保留但沒有作用。`/sign menu` 的「功能狀態」會列出哪些類型可用。
 
 ## 告示牌代號
 
@@ -60,14 +60,14 @@
 | `/sign edit` | `/sign edit` | 點選告示牌後編輯 | `tokaSigns.edit` |
 | `/sign copy` | `/sign copy` | 點選一般告示牌複製文字 | `tokaSigns.copy` |
 | `/sign paste` | `/sign paste` | 點選一般告示牌貼上文字 | `tokaSigns.paste` |
-| `/sign set` | `/sign set <類型名稱或ID> <代碼>` | 點選告示牌設為功能牌；代碼不可含空白，狀態牌填 `-` | `tokaSigns.set` 及 `tokaSigns.type.<ID>` |
+| `/sign set` | `/sign set <類型> <代碼>` | 點選告示牌設為功能牌；代碼不可含空白，狀態牌填 `-` | `tokaSigns.set` 及 `tokaSigns.type.<類型>` |
 | `/sign inspect` | `/sign inspect <ID> [--force]` | 對照單一告示牌的位置、牌面與功能設定 | `tokaSigns.inspect` |
 | `/sign check` | `/sign check <ID｜all> [--force]` | 分批唯讀檢查 | `tokaSigns.check` |
 | `/sign refresh` | `/sign refresh <ID｜all> [--force]` | 分批依設定更新牌面文字與發光狀態 | `tokaSigns.refresh` |
 | `/sign repair`、`/sign fix` | `/sign repair <類別｜all> [--force]` | 排隊檢查並修復指定類別或全部功能牌 | `tokaSigns.repair`，預設 OP |
 | `/sign jobs` | `/sign jobs [cancel]` | 查看維護進度／取消後續處理 | `tokaSigns.jobs`、`tokaSigns.jobs.cancel` |
 
-修復類別可填 `tpr`、`tpp`、`tpl`、`tps`、`pay`、`buy`、`sell`、`item`、`status`、`scroll`、`cart`、其他插件註冊的關鍵字或類型 ID；`all` 會檢查所有已登記功能牌。
+修復類別填類型的文字代號（例如 `status`、`buy`、`cart`）；`all` 會檢查所有已登記功能牌。
 
 `fix`／`repair`／`refresh` 每次都會重新套用發光狀態並重送牌面，即使伺服器記錄已相符，也不會因此略過客戶端更新。結果中的 `UPDATED` 是資料有修正，`RESENT` 是狀態已相符但再次送出；這表示伺服器已發送，不代表客戶端已確認收到。一般工作略過未載入區塊，完成時會列出 `CHUNK_UNLOADED` 等原因；需要處理所有已掛載世界內的既有區塊時使用 `/sign fix all --force`，仍依效能分批執行。
 
@@ -99,37 +99,34 @@
 
 ## 串接
 
-其他插件於啟用後呼叫 `dev.toka.signs.Main` 的靜態方法，提供功能牌的實際動作。
+其他插件於啟用後呼叫 `dev.toka.signs.Main` 的靜態方法，註冊自己的告示牌類型。類型就是第一行寫的那個字。
 
 | 方法 | 參數 | 用途 |
 | --- | --- | --- |
-| `registerType` / `unregisterType` | 插件、關鍵字、顯示名稱、教學文字 | 新增告示牌類型，回傳類型 ID |
-| `registerPolicy` / `unregisterPolicy` | 擁有者名稱、`Policy` | 提供保護判斷（允許、拒絕、尚未就緒），沒有 Policy 時功能牌動作會被拒絕 |
-| `registerAction` / `unregisterAction` | 類型 ID、`Action` | 提供該類型功能牌被點擊時的動作 |
-| `registerDisplayDataProvider` / `unregisterDisplayDataProvider` | 類型 ID、`DisplayDataProvider` | 提供 JSON 業務資料；牌面文字與色碼由 tokaSigns 按舊版格式產生 |
-| `registerCodeLines` / `unregisterCodeLines` | 類型 ID、行數 1–3 | 代碼使用第 2 行起的幾行，以逗號合成代碼 |
-| `registerDefinition` / `unregisterDefinition` | 類型 ID、`Definition` | 相容舊版或自訂功能牌格式；內建類型 10、11、12、31、32、33 由 tokaSigns 格式器優先處理 |
-
-`DisplayDataProvider.resolve` 回傳 JSON 字串。傳送類型 10、11 使用 `info`，類型 12 使用 `name`；購買／回收類型 31、32 使用 `itemName`、`quantity`、`amount`。provider 只負責提供仍由其他插件管理的資料，不應回傳已排版的告示牌文字。tokaSigns 產生與舊版成功使用後相同的動態版型，修復時也會重新讀取 provider 資料。類型 12 以 claim UUID 作為代碼、由 tokaLand 供應名稱、由 tokaPortal 執行傳送；任一 API 不可用時該類型不會出現在設定候選中。傳送類型 10、11、12 直接呼叫 tokaPortal；沒有註冊政策時以權限為準。
-
-### 新增告示牌類型
+| `registerType` / `unregisterType` | 插件、類型、顯示名稱、教學文字、別名陣列 | 新增告示牌類型 |
+| `registerDefinition` / `unregisterDefinition` | 類型、`Definition` | 提供牌面四行；回傳 null 表示目前無法顯示，拒絕建立 |
+| `registerAction` / `unregisterAction` | 類型、`Action` | 功能牌被點擊時的動作 |
+| `registerCodeLines` / `unregisterCodeLines` | 類型、行數 0–3 | 代碼使用第 2 行起的幾行（以逗號合成），0 表示不填代碼，預設 1 |
+| `registerPolicy` / `unregisterPolicy` | 擁有者名稱、`Policy` | 提供保護判斷（允許、拒絕、尚未就緒） |
 
 ```java
-int type = Main.registerType(plugin, "train", "列車設施", "教學文字");
-Main.registerCodeLines(type, 3);          // 選用：代碼用到第 2 到 4 行
-Main.registerAction(type, (player, sign) -> true);
-Main.registerDefinition(type, (player, sign, lines) -> new String[]{"", "", "", ""});
+Main.registerType(plugin, "buy", "購買商品", "教學文字", new String[]{"b"});
+Main.registerDefinition("buy", (player, sign, lines) -> new String[]{"", "", "", ""});
+Main.registerAction("buy", (player, sign) -> true);
 ```
 
-- 關鍵字為 2 到 16 個小寫英文字母、數字或底線，字母開頭，不能與內建類型或別名相同。
-- 類型 ID 從 100 起依關鍵字配發並存於 `types.yml`，之後固定不變；請勿修改該檔。
-- 註冊後，第一行寫關鍵字即可建立，並出現在 `/sign set`、教學視窗、指令補齊、檢查與修復。權限為 `tokaSigns.type.<ID>`，預設 OP。
-- 同一插件再次註冊同一關鍵字會更新文字。插件停用時自動解除；已放置的告示牌保留，但沒有作用。
+- 類型為 2 到 16 個小寫英文字母、數字或底線，字母開頭；別名可為 1 個字。不能與其他類型重複。
+- 註冊後第一行寫類型或別名即可建立，並出現在 `/sign set`、教學視窗、指令補齊、檢查與修復。權限為 `tokaSigns.type.<類型>`，預設 OP。
+- 同一插件再次註冊同一類型會更新文字。插件停用時自動解除。
+
+### 舊登記資料
+
+0.6.0 起登記資料以文字代號記錄類型。第一次啟動時自動轉換一次，原本的登記與 `types.yml` 保留在 `plugins/tokaSigns/before-conversion/`；舊電梯牌（類型 54）的登記會移除。
 
 ## 疑難排解
 
 - **功能牌點了沒反應？** 用 `/sign status` 確認事件接管為是、保護服務已就緒，且該類型的插件已啟用。
-- **看不到某個類型可以設定？** 需要該類型的 `tokaSigns.type.<ID>` 權限，且提供該類型的插件已就緒。
+- **看不到某個類型可以設定？** 需要該類型的 `tokaSigns.type.<類型>` 權限，且提供該類型的插件已就緒。
 
 補齊使用 `repair` 與 `boards delete`；`fix`、`boards remove` 仍可手動輸入。
 
@@ -146,9 +143,7 @@ Main.registerDefinition(type, (player, sign, lines) -> new String[]{"", "", "", 
 | 項目 | 用途 |
 | --- | --- |
 | tokaDisplay | 看板廣播、頂端提示 |
-| tokaLand | 領地傳送牌 |
-| tokaPortal | 傳送牌 |
-| tokaRegions | 區域傳送牌 |
+| tokaLand、tokaPortal、tokaRegions、tokaShop、tokaTrain | 各自註冊的告示牌類型 |
 
 jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
 

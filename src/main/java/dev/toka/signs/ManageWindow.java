@@ -31,9 +31,9 @@ import java.util.function.Consumer;
 final class ManageWindow implements Listener {
     private static final int PER_PAGE = 20;
 
-    /** What the list shows; type 0 and an empty world mean all. */
-    record Filter(int type, String world, String query) {
-        static final Filter ALL = new Filter(0, "", "");
+    /** What the list shows; an empty type and an empty world mean all. */
+    record Filter(String type, String world, String query) {
+        static final Filter ALL = new Filter("", "", "");
     }
 
     private record Open(FormWindow window, Consumer<Object> answer) {}
@@ -54,16 +54,11 @@ final class ManageWindow implements Listener {
 
     private static String t(String key, Object... args) { return Main.tr(key, args); }
 
-    private static String typeName(int type) {
-        String word = SignTypeSelector.NAMES.get(type);
-        return word == null ? String.valueOf(type) : word;
-    }
-
     /** Matching records, those of the given world first and the nearest of them first, then by id. */
     static List<SignRegistry.SignRecord> select(Collection<SignRegistry.SignRecord> all, Filter filter, String here, int x, int z) {
         String query = filter.query().toLowerCase(Locale.ROOT);
         return all.stream()
-                .filter(r -> filter.type() == 0 || r.type() == filter.type())
+                .filter(r -> filter.type().isEmpty() || r.type().equals(filter.type()))
                 .filter(r -> filter.world().isEmpty() || r.world().equals(filter.world()))
                 .filter(r -> query.isEmpty() || String.valueOf(r.id()).equals(query)
                         || r.code() != null && r.code().toLowerCase(Locale.ROOT).contains(query)
@@ -84,7 +79,7 @@ final class ManageWindow implements Listener {
         if (Main.permits(player, "boards")) button(window, actions, t("ui.boards.title"), () -> boardWindow.list(player));
         if (!filter.equals(Filter.ALL)) button(window, actions, t("ui.manage.all"), () -> list(player, Filter.ALL, 0));
         for (var r : found.subList(at * PER_PAGE, Math.min(found.size(), (at + 1) * PER_PAGE)))
-            button(window, actions, t("ui.manage.entry", r.id(), typeName(r.type()), r.code() == null ? "" : r.code(), r.world()),
+            button(window, actions, t("ui.manage.entry", r.id(), r.type(), r.code() == null ? "" : r.code(), r.world()),
                     () -> detail(player, r.id(), filter, at));
         if (at > 0) button(window, actions, t("ui.manage.prev"), () -> list(player, filter, at - 1));
         if (at < pages - 1) button(window, actions, t("ui.manage.next"), () -> list(player, filter, at + 1));
@@ -93,9 +88,9 @@ final class ManageWindow implements Listener {
     }
 
     private void search(Player player, Filter filter) {
-        var types = new ArrayList<Integer>(List.of(0));
+        var types = new ArrayList<String>(List.of(""));
         var worlds = new ArrayList<String>(List.of(""));
-        var seenTypes = new TreeSet<Integer>();
+        var seenTypes = new TreeSet<String>();
         var seenWorlds = new TreeSet<String>();
         for (var r : Main.getRegistry().records()) {
             seenTypes.add(r.type());
@@ -105,7 +100,7 @@ final class ManageWindow implements Listener {
         worlds.addAll(seenWorlds);
         var form = new FormWindowCustom(t("ui.manage.searchTitle"));
         form.addElement(new ElementHeader(t("ui.manage.searchTitle")));
-        form.addElement(new ElementDropdown(t("ui.set.type"), types.stream().map(n -> n == 0 ? t("ui.manage.any") : typeName(n)).toList(),
+        form.addElement(new ElementDropdown(t("ui.set.type"), types.stream().map(n -> n.isEmpty() ? t("ui.manage.any") : n).toList(),
                 Math.max(0, types.indexOf(filter.type()))));
         form.addElement(new ElementDropdown(t("ui.manage.world"), worlds.stream().map(w -> w.isEmpty() ? t("ui.manage.any") : w).toList(),
                 Math.max(0, worlds.indexOf(filter.world()))));
@@ -122,7 +117,7 @@ final class ManageWindow implements Listener {
         var r = Main.getRegistry().byId(id).orElse(null);
         if (r == null) { list(player, filter, page); return; }
         var window = new FormWindowSimple(t("ui.manage.sign", id),
-                t("ui.manage.info", typeName(r.type()) + " (" + r.type() + ")", r.code() == null ? "" : r.code(), r.world(), r.x() + ", " + r.y() + ", " + r.z()));
+                t("ui.manage.info", r.type(), r.code() == null ? "" : r.code(), r.world(), r.x() + ", " + r.y() + ", " + r.z()));
         List<Runnable> actions = new ArrayList<>();
         button(window, actions, t("ui.manage.go"), () -> go(player, id));
         if (Main.permits(player, "edit") && main.canDefine(player, r.type()))
@@ -163,7 +158,7 @@ final class ManageWindow implements Listener {
     /** Changes the code of a sign from a distance, through the same checks as editing it by hand. */
     private void apply(Player player, SignRegistry.SignRecord seen, String code) {
         if (!main.ownsEvents() || !Main.permits(player, "edit")) return;
-        if (code == null || code.isBlank() && seen.type() != 33 && seen.type() != 41) { player.sendMessage(t("err.input.needCode")); return; }
+        if (code == null || code.isBlank() && main.codeLines(seen.type()) != 0) { player.sendMessage(t("err.input.needCode")); return; }
         if (!seen.equals(Main.getRegistry().byId(seen.id()).orElse(null))) { player.sendMessage(t("err.signChanged")); return; }
         var level = main.getServer().getLevelByName(seen.world());
         if (level == null) { player.sendMessage(t("err.worldNotLoaded", seen.world())); return; }

@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 
 public class OrphanTrackerTest {
     private static SignRegistry.SignRecord record(int id, String code) {
-        return new SignRegistry.SignRecord(id, 1, 64, 1, "w", 10, code, null, -1);
+        return new SignRegistry.SignRecord(id, 1, 64, 1, "w", "tpr", code, null, -1);
     }
 
     @Test public void needsSeveralPassesInARow() {

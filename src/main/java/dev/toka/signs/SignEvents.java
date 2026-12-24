@@ -14,15 +14,14 @@ public final class SignEvents implements Listener {
     private static final Set<SignChangeEvent> prepared=Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<UUID,String> modes=new HashMap<>();
     private record Pending(String world,int x,int y,int z,cn.nukkit.form.window.FormWindowCustom form,String[] text,SignRegistry.SignRecord record){}
-    private record Setup(int type,String code){}
+    private record Setup(String type,String code){}
     private static final Map<UUID,Pending> edits=new HashMap<>();
     private static final Map<UUID,Setup> setups=new HashMap<>();
     private static final Map<UUID,String[]> clips=new HashMap<>();
-    private record SetWindow(cn.nukkit.form.window.FormWindowCustom form,List<Integer> types){}
+    private record SetWindow(cn.nukkit.form.window.FormWindowCustom form,List<String> types){}
     private static final Map<UUID,SetWindow> setWindows=new HashMap<>();
-    private static final Map<String,Integer> TYPES=Map.ofEntries(Map.entry("tpr",10),Map.entry("tpp",11),Map.entry("tpl",12),Map.entry("tps",13),Map.entry("pay",21),Map.entry("b",31),Map.entry("s",32),Map.entry("item",33),Map.entry("status",41),Map.entry("scroll",42),Map.entry("cart",51),Map.entry("household",61));
     /** The type a sign with this first line becomes, or null for a plain sign. */
-    private static Integer typeOf(String word){Integer type=TYPES.get(word.toLowerCase(Locale.ROOT));return type!=null?type:SignTypeSelector.added(word);}
+    private static String typeOf(String word){return SignTypeSelector.word(word);}
     private static final UseNotice notice=new UseNotice(2000);
     private void notifyFailed(Player p){
         int seconds=Math.max(1,Math.min(60,main.getConfig().getInt("messages.use-failed-seconds",5)));
@@ -35,8 +34,8 @@ public final class SignEvents implements Listener {
     static void clear(){notice.clear();modes.clear();clips.clear();edits.clear();setups.clear();setWindows.clear();}
     /** The set window lists only the types this player may define and whose provider is ready; it then runs the same path as /sign set. */
     static void openSetWindow(Main main,Player p){
-        var types=new ArrayList<Integer>();var labels=new ArrayList<String>();
-        for(var entry:SignTypeSelector.NAMES.entrySet())if(main.canDefine(p,entry.getKey())){types.add(entry.getKey());labels.add(entry.getValue()+" ("+entry.getKey()+")");}
+        var types=new ArrayList<String>();var labels=new ArrayList<String>();
+        for(String type:SignTypeSelector.types())if(main.canDefine(p,type)){types.add(type);var kind=main.kinds().get(type);labels.add(kind==null?type:kind.name()+" ("+type+")");}
         if(types.isEmpty()){p.sendMessage(Main.tr("err.typeNotAuthorized"));return;}
         var form=new cn.nukkit.form.window.FormWindowCustom(Main.tr("ui.set.title"));
         form.addElement(new cn.nukkit.form.element.ElementHeader(Main.tr("ui.set.title")));
@@ -46,13 +45,12 @@ public final class SignEvents implements Listener {
         if(p.showFormWindow(form)<0)return;setWindows.put(p.getUniqueId(),new SetWindow(form,types));
     }
     static void setDefinitionMode(Player p,String type,String code){
-        Integer n=typeOf(type);if(type.equalsIgnoreCase("buy"))n=31;if(type.equalsIgnoreCase("sell"))n=32;
-        if(n==null)try{n=Integer.parseInt(type);}catch(NumberFormatException ignored){}
-        if(n==null||n<=0||code.isBlank()||code.length()>8192){p.sendMessage(Main.tr("err.usage",Main.tr("cmd.sign.usageSetShort")));return;}
+        String n=typeOf(type);
+        if(n==null||code.isBlank()||code.length()>8192){p.sendMessage(Main.tr("err.usage",Main.tr("cmd.sign.usageSetShort")));return;}
         if(!mainInstanceCanDefine(p,n)){p.sendMessage(Main.tr("err.typeNotAuthorized"));return;}
         setups.put(p.getUniqueId(),new Setup(n,code));setMode(p,"set");
     }
-    private static boolean mainInstanceCanDefine(Player p,int type){return ((Main)p.getServer().getPluginManager().getPlugin("tokaSigns")).canDefine(p,type);}
+    private static boolean mainInstanceCanDefine(Player p,String type){return ((Main)p.getServer().getPluginManager().getPlugin("tokaSigns")).canDefine(p,type);}
     private void openEdit(Player p,Block b,BlockEntitySign sign,SignRegistry.SignRecord r){
         if(!main.allowed(p,r==null?plain(b):r,"edit")){p.sendMessage(Main.tr("err.noEditHere"));return;}
         var form=new cn.nukkit.form.window.FormWindowCustom(Main.tr("ui.edit.title"));String[] text=sign.getText().clone();form.addElement(new cn.nukkit.form.element.ElementHeader(Main.tr("ui.edit.title")));
@@ -61,7 +59,7 @@ public final class SignEvents implements Listener {
         if(p.showFormWindow(form)<0)return;
         edits.put(p.getUniqueId(),new Pending(r==null?b.getLevel().getFolderName():r.world(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),form,text,r));
     }
-    void applyDefinition(Player p,Block b,BlockEntitySign sign,int type,String code)throws Exception{
+    void applyDefinition(Player p,Block b,BlockEntitySign sign,String type,String code)throws Exception{
         if(!main.canDefine(p,type)){p.sendMessage(Main.tr("err.cannotDefine"));return;}
         if(code==null||code.length()>8192){p.sendMessage(Main.tr("err.input.badFormat"));return;}
         var old=record(b);var r=new SignRegistry.SignRecord(old==null?main.getRegistry().nextId():old.id(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,code,old==null?null:old.info(),old==null?-1:old.ticks());
@@ -100,7 +98,7 @@ public final class SignEvents implements Listener {
         }},1);
     }
     private SignRegistry.SignRecord record(Block b){return main.getRegistry().at(b.getLevel().getFolderName(),b.getFloorX(),b.getFloorY(),b.getFloorZ()).orElse(null);}
-    private SignRegistry.SignRecord plain(Block b){return new SignRegistry.SignRecord(-1,b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),0,null,null,0);}
+    private SignRegistry.SignRecord plain(Block b){return new SignRegistry.SignRecord(-1,b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),"",null,null,0);}
     // Using a sign is allowed inside protected places, so a cancelled event is still handled; editing modes are not.
     @EventHandler(priority=EventPriority.HIGHEST)
     public void interact(PlayerInteractEvent event){
@@ -127,7 +125,7 @@ public final class SignEvents implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void change(SignChangeEvent event){
         if(prepared.contains(event)||!main.ownsEvents())return;
-        var old=record(event.getBlock());Integer type=typeOf(event.getLine(0));
+        var old=record(event.getBlock());String type=typeOf(event.getLine(0));
         if(old==null&&type==null)return;
         if(old==null){String issue=SignInput.validate(type,event.getLines(),main.codeLines(type));if(issue!=null){event.setCancelled();event.getPlayer().sendMessage(Main.tr(issue));return;}}
         var b=event.getBlock();var r=old==null?new SignRegistry.SignRecord(main.getRegistry().nextId(),b.getFloorX(),b.getFloorY(),b.getFloorZ(),b.getLevel().getFolderName(),type,SignInput.code(event.getLines(),main.codeLines(type)),null,-1):old;

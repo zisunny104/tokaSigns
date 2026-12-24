@@ -1,9 +1,9 @@
 name: tokaSigns
 main: dev.toka.signs.Main
-version: 0.5.18
+version: 0.6.0
 api: ["1.0.4"]
 author: zisunny104
-softdepend: [tokaRegions, tokaLand, tokaPortal, tokaDisplay]
+softdepend: [tokaDisplay]
 description: Nukkit 告示牌管理：功能牌設定、維護檢查與修復
 permissions:
   tokaSigns.admin:
@@ -45,41 +45,11 @@ permissions:
   tokaSigns.break:
     description: 破壞受管理的功能告示牌
     default: op
-  tokaSigns.type.10:
-    description: 建立或編輯區域傳送告示牌（類型 10）
+  tokaSigns.type.status:
+    description: 建立或編輯伺服器狀態告示牌
     default: op
-  tokaSigns.type.11:
-    description: 建立或編輯公共傳送點告示牌（類型 11）
-    default: op
-  tokaSigns.type.12:
-    description: 建立或編輯領地傳送告示牌（代碼為 tokaLand 領地 UUID）
-    default: op
-  tokaSigns.type.13:
-    description: 建立或編輯類型 13 告示牌
-    default: op
-  tokaSigns.type.21:
-    description: 建立或編輯類型 21 告示牌
-    default: op
-  tokaSigns.type.31:
-    description: 建立或編輯購買商品告示牌（類型 31）
-    default: op
-  tokaSigns.type.32:
-    description: 建立或編輯回收商品告示牌（類型 32）
-    default: op
-  tokaSigns.type.33:
-    description: 建立或編輯物品管理入口告示牌（類型 33）
-    default: op
-  tokaSigns.type.41:
-    description: 建立或編輯伺服器狀態告示牌（類型 41）
-    default: op
-  tokaSigns.type.42:
-    description: 建立或編輯跑馬燈告示牌（類型 42）
-    default: op
-  tokaSigns.type.51:
-    description: 建立或編輯礦車呼叫告示牌（類型 51）
-    default: op
-  tokaSigns.type.61:
-    description: 建立或編輯戶政櫃台告示牌（類型 61）
+  tokaSigns.type.scroll:
+    description: 建立或編輯跑馬燈告示牌
     default: op
   tokaSigns.inspect:
     description: 使用 /sign inspect 檢查單一告示牌

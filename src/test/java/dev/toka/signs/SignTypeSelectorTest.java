@@ -4,16 +4,14 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class SignTypeSelectorTest {
-    @Test public void parsesAllAndFunctionalAliases(){
+    @Test public void parsesAllAndOwnTypes(){
         assertNull(SignTypeSelector.parse("all"));
         assertNull(SignTypeSelector.parse("ALL"));
-        assertEquals(Integer.valueOf(10),SignTypeSelector.parse("tpr"));
-        assertEquals(Integer.valueOf(31),SignTypeSelector.parse("BUY"));
-        assertEquals(Integer.valueOf(32),SignTypeSelector.parse("s"));
-        assertEquals(Integer.valueOf(41),SignTypeSelector.parse("41"));
+        assertEquals("status",SignTypeSelector.parse("STATUS"));
+        assertEquals("scroll",SignTypeSelector.parse("scroll"));
     }
     @Test(expected=IllegalArgumentException.class)
     public void rejectsUnknownTypes(){SignTypeSelector.parse("not-a-type");}
     @Test(expected=IllegalArgumentException.class)
-    public void rejectsNonFunctionalIds(){SignTypeSelector.parse("1");}
+    public void rejectsNumbers(){SignTypeSelector.parse("41");}
 }

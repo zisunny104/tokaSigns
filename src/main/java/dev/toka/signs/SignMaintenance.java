@@ -16,7 +16,7 @@ final class SignMaintenance {
     private boolean waiting;
     private static final Gson GSON=new Gson();
     private static final class Job {
-        boolean force; long id; String mode,state="RUNNING"; Integer type; int total,done,changed; CommandSender owner;
+        boolean force; long id; String mode,state="RUNNING"; String type; int total,done,changed; CommandSender owner;
         Iterator<SignRegistry.SignRecord> records;
         Map<String,Integer> counts=new TreeMap<>(); JsonArray samples=new JsonArray();
     }
@@ -57,8 +57,7 @@ final class SignMaintenance {
             out.add("expectedText",GSON.toJsonTree(created));
             if(validText(refreshed))out.add("expectedRefreshText",GSON.toJsonTree(refreshed));
             // A sign whose lines are rewritten all the time by what it shows (the status sign) never equals one moment's text: only its glow is compared.
-            var liveTypes=main.getConfig().exists("maintenance.live-types")?main.getConfig().getIntegerList("maintenance.live-types"):java.util.List.of(41);
-            boolean live=!refresh&&(r.type()==Marquee.TYPE||liveTypes.contains(r.type()));
+            boolean live=!refresh&&(r.type().equals(Marquee.TYPE)||r.type().equals("status"));
             boolean textMatches=live||Arrays.equals(before,expected)||(!refresh&&validText(refreshed)&&Arrays.equals(before,refreshed)),glowMatches=beforeGlowing==expectedGlowing;
             // Maintenance is also an explicit client resynchronization request. A matching server-side
             // state does not establish that the client received the latest text/glow packet.
@@ -90,12 +89,9 @@ final class SignMaintenance {
             return result(out,Arrays.equals(expected,sign.getText())&&sign.isGlowing()==expectedGlowing?(textMatches&&glowMatches?"RESENT":"UPDATED"):"UPDATE_REJECTED");
         }catch(Exception|LinkageError error){out.addProperty("error",error.getClass().getSimpleName());return result(out,"PROVIDER_ERROR");}
     }
-    /** The word a sign of the type is written with on its first line. */
-    private static final Map<Integer,String> WORDS=Map.ofEntries(Map.entry(10,"tpr"),Map.entry(11,"tpp"),Map.entry(12,"tpl"),Map.entry(13,"tps"),Map.entry(21,"pay"),Map.entry(31,"b"),Map.entry(32,"s"),Map.entry(33,"item"),Map.entry(41,"status"),Map.entry(42,"scroll"),Map.entry(51,"cart"),Map.entry(61,"household"));
-    /** The layout the sign is written in: the type word, then the code; null for a type that has no such writing. */
+    /** The layout the sign is written in: the type word, then the code. */
     static String[] flashLayout(SignRegistry.SignRecord r){
-        String word=WORDS.getOrDefault(r.type(),SignTypeSelector.NAMES.get(r.type()));
-        return word==null?null:new String[]{word,r.code()==null?"":r.code(),"",""};
+        return new String[]{r.type(),r.code()==null?"":r.code(),"",""};
     }
     private void scheduleFlashEnd(cn.nukkit.level.Level world,SignRegistry.SignRecord r,BlockEntitySign sign,String[] lead,String[] expected,boolean glowing){
         int ticks=Math.max(1,Math.min(100,main.getConfig().getInt("maintenance.fix-flash.ticks",12)));
@@ -108,7 +104,7 @@ final class SignMaintenance {
     private static boolean validText(String[] lines){return lines!=null&&lines.length==4&&Arrays.stream(lines).noneMatch(Objects::isNull);}
     private JsonObject result(JsonObject out,String status){out.addProperty("status",status);return out;}
     long start(String mode,Integer id,CommandSender actor,boolean force){return start(mode,id,null,actor,force);}
-    long start(String mode,Integer id,Integer type,CommandSender actor,boolean force){
+    long start(String mode,Integer id,String type,CommandSender actor,boolean force){
         if(!Set.of("check","refresh","repair").contains(mode))throw new IllegalArgumentException("mode must be check, refresh or repair");
         if(!Main.permits(actor,mode))throw new IllegalArgumentException(Main.tr("err.ex.noJobPermission"));
         if(force&&!Main.permits(actor,"force"))throw new IllegalArgumentException(Main.tr("err.ex.noForcePermission"));
@@ -118,7 +114,7 @@ final class SignMaintenance {
         Job next=new Job();next.id=++sequence;next.mode=mode;next.owner=actor;next.force=force;next.type=type;
         if(id!=null){next.total=1;next.records=List.of(Main.getRegistry().byId(id).orElseThrow()).iterator();}
         else if(type==null){next.total=Main.getRegistry().size();next.records=Main.getRegistry().maintenanceIterator();}
-        else{var selected=Main.getRegistry().records().stream().filter(record->record.type()==type).toList();next.total=selected.size();next.records=selected.iterator();}
+        else{var selected=Main.getRegistry().records().stream().filter(record->record.type().equals(type)).toList();next.total=selected.size();next.records=selected.iterator();}
         job=next;return next.id;
     }
     void tick(){

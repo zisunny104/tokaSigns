@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** Layout of the scrolling signs (type 42): signs side by side act as one wider board. */
+/** Layout of the scrolling signs (scroll): signs side by side act as one wider board. */
 final class Marquee {
-    static final int TYPE = 42;
+    static final String TYPE = "scroll";
     /** Usable width of one sign line, in the pixels of the default font (estimated). */
     private static final int SIGN_PIXELS = 90;
     private static final int MAX_SIGNS = 16;

@@ -42,7 +42,7 @@ help:
     - "type.33|§6[ §fitem | blank | blank | blank§6 ] §7- §bItem management"
     - "type.41|§6[ §fstatus | blank | blank | blank§6 ] §7- §bServer status"
     - "type.42|§6[ §fscroll | <board name> | blank | blank§6 ] §7- §bScrolling text (change boards with /sign boards; signs side by side join)"
-    - "type.51|§6[ §ftrain | <cars> | to | route§6 ] §7- §bCall a train (needs tokaTrain)"
+    - "type.51|§6[ §fcart | <cars> | to | route§6 ] §7- §bCall a train (needs tokaTrain)"
     - "type.61|§6[ §fhousehold §6] §7- §bHousehold desk: ask to change the household (needs tokaRegions)"
     - "break|§eBreaking function signs §7- §bNeeds the tokaSigns.break permission"
     - "*|§7Seeing a command does not mean you may change every position; protection, provider and takeover are still checked"
@@ -102,7 +102,7 @@ err:
     jobRunning: "§cA maintenance job is already running (§e/sign jobs§c)"
     signNotFound: "§cSign ID not found"
     badId: "§cThe ID must be a non-negative integer."
-    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, train, household, a type ID or all."
+    badType: "§cThe category must be tpr, tpp, tpl, tps, pay, buy, sell, item, status, scroll, cart, household, a type ID or all."
   input:
     fourLines: "§7[Sign]§r §cFour lines of text are needed."
     badFormat: "§7[Sign]§r §cThe text is malformed or too long."
@@ -128,9 +128,9 @@ ui:
       label: "Creating function signs"
       body: "Either use /sign set, pick a type, enter the code and tap a sign,\nor write the type on line 1 and the code on line 2, leaving lines 3 and 4 blank."
       types: "Types you may create: ${0}"
-    train:
+    cart:
       label: "Trains"
-      body: "Click a train sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 train, line 2 the number of cars, such as 3.\nLine 3 may name the direction it leaves to (N, S, E, W), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /train bind and click the sign."
+      body: "Click a cart sign to call a train; the fare is taken when you board, sneak to leave.\nTo make one: line 1 cart, line 2 the number of cars, such as 3.\nLine 3 may name the direction it leaves to (N, S, E, W), line 4 a recorded route; both may be blank.\nIt stops at the nearest rail; to choose, stand on a rail, run /cart bind and click the sign."
     marquee:
       label: "Scrolling signs"
       body: "Write scroll on line 1 and the board name on line 2.\nSigns at the same height, facing the same way, side by side with the same name join into one board.\nChange boards with /sign boards, with optional daily hours.\n{broadcast} shows the server broadcasts (needs tokaDisplay)."
@@ -151,7 +151,7 @@ ui:
       item: "Item management"
       status: "Server status"
       scroll: "Scrolling text"
-      train: "Train"
+      cart: "Train"
   boards:
     title: "Scrolling boards"
     intro: "Placeholders: {broadcast}, {tps}, {load}, {online}, {uptime} and so on"

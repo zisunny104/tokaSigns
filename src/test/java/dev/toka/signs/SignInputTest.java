@@ -3,7 +3,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 public class SignInputTest {
     @org.junit.Test public void aTypeMayTakeMoreLines(){
-        String[] lines={"train","3","","loop"};
+        String[] lines={"cart","3","","loop"};
         org.junit.Assert.assertNull(SignInput.validate(51,lines,3));
         org.junit.Assert.assertEquals("3,,loop",SignInput.code(lines,3));
         org.junit.Assert.assertEquals("3",SignInput.code(new String[]{"train","3","",""},3));

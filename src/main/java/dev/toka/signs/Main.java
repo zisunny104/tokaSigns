@@ -66,7 +66,7 @@ public void onEnable(){
     com.google.gson.JsonObject inspect(int id,CommandSender actor,boolean refresh){return maintenance.inspect(id,actor,refresh,false);}
     boolean maintenanceRunning(){return maintenance!=null&&maintenance.running();}
     OrphanCleaner cleaner(){return cleaner;}
-    /** /sign boards list|show|add|line|time|remove: the same data as the board window, usable from the console. */
+    /** /sign boards list|show|add|line|time|delete: the same data as the board window, usable from the console. */
     private void boardsCommand(CommandSender sender,String[] args){
         String sub=args.length>1?args[1].toLowerCase(Locale.ROOT):"list";
         String name=args.length>2?boards.names().stream().filter(n->n.equalsIgnoreCase(args[2])).findFirst().orElse(args[2]):null;
@@ -347,7 +347,7 @@ public void onEnable(){
             catch(RuntimeException error){if(warned.first("marquee:"+r.id()))getLogger().warning(messages.text("log.statusUpdateFailed",r.id()));}
         }
     }
-    /** The part of its board this sign shows now, or null when config.yml has no board of that name. */
+    /** The part of its board this sign shows now, or null when boards.yml has no board of that name. */
     private String[] marqueeLines(SignRegistry.SignRecord r){return marqueeLines(r,registry.records(),new java.util.HashMap<>());}
     private String[] marqueeLines(SignRegistry.SignRecord r,java.util.Collection<SignRegistry.SignRecord> all,java.util.Map<String,java.util.List<String>> texts){
         var world=getServer().getLevelByName(r.world());

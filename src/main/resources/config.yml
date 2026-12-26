@@ -1,5 +1,5 @@
 # tokaSigns 設定檔（繁體中文註解）
-# 修改後需重新啟動伺服器才會套用。
+# 修改後用 /sign reload 套用；storage.backend 需重新啟動伺服器。
 
 # 顯示語言，決定 lang/<語言>.yml 的文字。目前提供：zh-TW（繁體中文）。
 # 伺服器擁有者可在 plugins/tokaSigns/lang/ 放同名檔案覆蓋個別文字。

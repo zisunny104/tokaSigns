@@ -7,7 +7,7 @@ import cn.nukkit.math.Vector3;
 import com.google.gson.*;
 import java.util.*;
 
-/** Incremental main-thread world inspection: never loads chunks or touches storage. */
+/** Incremental main-thread world inspection. Chunks are loaded only with --force, and storage is never touched. */
 final class SignMaintenance {
     private final Main main;
     private Job job;
@@ -103,7 +103,6 @@ final class SignMaintenance {
     }
     private static boolean validText(String[] lines){return lines!=null&&lines.length==4&&Arrays.stream(lines).noneMatch(Objects::isNull);}
     private JsonObject result(JsonObject out,String status){out.addProperty("status",status);return out;}
-    long start(String mode,Integer id,CommandSender actor,boolean force){return start(mode,id,null,actor,force);}
     long start(String mode,Integer id,String type,CommandSender actor,boolean force){
         if(!Set.of("check","refresh","repair").contains(mode))throw new IllegalArgumentException("mode must be check, refresh or repair");
         if(!Main.permits(actor,mode))throw new IllegalArgumentException(Main.tr("err.ex.noJobPermission"));

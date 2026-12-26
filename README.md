@@ -53,16 +53,17 @@
 | 指令 | 用法 | 說明 | 權限 |
 | --- | --- | --- | --- |
 | `/sign menu` | `/sign menu` | 教學與功能狀態視窗 | `tokaSigns.guide`，所有人 |
-| `/sign help` | `/sign help` | 顯示說明 | `tokaSigns.help`，所有人 |
+| `/sign help` | `/sign help [頁碼]` | 顯示說明 | `tokaSigns.help`，所有人 |
 | `/sign admin` | `/sign admin` | 管理視窗：列表、搜尋、傳送、改代碼、重繪 | `tokaSigns.manage` |
 | `/sign boards` | `/sign boards` | 跑馬燈看板視窗：內容、顯示時段；`{broadcast}` 帶入 tokaDisplay 廣播 | `tokaSigns.boards` |
+| `/sign boards …` | `/sign boards list`、`show\|add\|delete <名稱>`、`line <名稱> <行> [文字]`、`time <名稱> <起> <迄>` | 用文字維護看板，後台可用；時間為 `HH:mm`，兩個都填 `-` 為全天 | `tokaSigns.boards` |
 | `/sign cancel` | `/sign cancel` | 取消操作，保留剪貼簿 | `tokaSigns.cancel`，所有人 |
 | `/sign reload` | `/sign reload` | 重讀設定、語言與看板 | `tokaSigns.reload` |
 | `/sign status` | `/sign status` | 登記數、事件接管與保護服務狀態 | `tokaSigns.status` |
 | `/sign edit` | `/sign edit` | 點選告示牌後編輯 | `tokaSigns.edit` |
 | `/sign copy` | `/sign copy` | 點選一般告示牌複製文字 | `tokaSigns.copy` |
 | `/sign paste` | `/sign paste` | 點選一般告示牌貼上文字 | `tokaSigns.paste` |
-| `/sign set` | `/sign set <類型> <代碼>` | 點選告示牌設為功能牌；代碼不可含空白，狀態牌填 `-` | `tokaSigns.set` 及 `tokaSigns.type.<類型>` |
+| `/sign set` | `/sign set [<類型> <代碼>]` | 點選告示牌設為功能牌；代碼不可含空白，狀態牌填 `-`；不寫參數開啟視窗 | `tokaSigns.set` 及 `tokaSigns.type.<類型>` |
 | `/sign inspect` | `/sign inspect <ID> [--force]` | 對照單一告示牌的位置、牌面與功能設定 | `tokaSigns.inspect` |
 | `/sign check` | `/sign check <ID｜all> [--force]` | 分批唯讀檢查 | `tokaSigns.check` |
 | `/sign refresh` | `/sign refresh <ID｜all> [--force]` | 分批依設定更新牌面文字與發光狀態 | `tokaSigns.refresh` |
@@ -81,6 +82,8 @@
 
 | key | 預設 | 說明 |
 | --- | --- | --- |
+| `language` | `zh-TW` | 顯示語言，對應 `lang/<語言>.yml` |
+| `storage.backend` | `sqlite` | 登記資料的儲存方式：`sqlite`、`json`、`yaml`；改設定不會搬移既有資料 |
 | `actions.enabled` | `true` | 是否由本插件接管告示牌的點擊、建立、編輯與破壞 |
 | `messages.use-failed-seconds` | `5` | 告示牌無法使用時，tokaDisplay 頂部訊息的停留秒數（1–60）；未安裝 tokaDisplay 時改用聊天室，同一玩家 2 秒內只提示一次 |
 | `signs.glow` | `true` | 讓功能牌文字發光並顯示外框；建立與修復會同步狀態給線上玩家 |
